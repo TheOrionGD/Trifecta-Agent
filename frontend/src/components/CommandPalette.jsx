@@ -48,6 +48,13 @@ export default function CommandPalette({ activeQuizState, onAction }) {
       });
       list.push({
         group: 'Navigate',
+        label: 'View materials analysis',
+        shortcut: '⌘A',
+        keys: ['a'],
+        action: () => navigate('/analysis')
+      });
+      list.push({
+        group: 'Navigate',
         label: 'View my past sessions',
         shortcut: '⌘H',
         keys: ['h'],

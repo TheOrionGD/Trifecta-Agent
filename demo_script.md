@@ -19,12 +19,12 @@ Voiceover: "Next, we'll start a diagnostic session. We'll set our topic to 'ethi
 Voiceover: "The Quiz Agent presents adaptive multiple-choice questions. Notice the 60-second countdown timer. Let's answer these questions—I'll intentionally get one wrong to simulate a knowledge gap."
 [SCREEN: User answers questions and gets redirected to the Results page]
 Voiceover: "Once completed, we are directed to the Results screen, showing our overall score and the weaknesses identified by the Tracker Agent."
-[SCREEN: Results page showing identified weakness and plan status 'Pending Approval']
-Voiceover: "Now the Study Plan Agent automatically drafts a custom curriculum to address these gaps. However, before the roadmap is shown to the student, the system triggers a Human-in-the-Loop checkpoint."
-[SCREEN: Switch to the Teacher Console (FastAPI Dashboard on port 8080)]
-Voiceover: "Educators monitor student sessions in real time. In the Teacher Console, the teacher reviews the drafted plan, makes any adjustments, and approves it."
-[SCREEN: Switch back to the Student Portal, viewing the approved Study Plan roadmap]
-Voiceover: "Once approved, the study plan becomes instantly visible on the student's 'Personalized Study Roadmap' page, laying out a day-by-day calendar to target their weak spots."
+[SCREEN: Student dashboard showing quiz score, data analysis, and a glowing red 'Pending Approval' button]
+Voiceover: "After calculating the quiz score and analyzing the correct and incorrect answers, the agent drafts a plan. Instead of giving the agent full autonomy, we use a threshold score. If the score is high enough, the plan is provided automatically. But if the score is lower, it requires human-in-the-loop approval."
+[SCREEN: Switch to the Teacher Console]
+Voiceover: "The agent routes the pending plan to the teacher. Here, the educator reviews the generated plan, the student's weak spots, and their quiz performance, and then approves the curriculum."
+[SCREEN: Switch back to the Student Portal, showing the approved plan with checkboxes and a download button]
+Voiceover: "Back on the student panel, the approval is acknowledged. The generated plan is ready—students can mark tasks as done with interactive checkboxes, and even download the complete plan as a PDF."
 
 
 [3:30–4:30] Code Walkthrough
@@ -59,5 +59,5 @@ Voiceover: "This project successfully demonstrates multi-agent orchestration, MC
 - The Developers of the Google Agent Development Kit
 - Open Source Contributors
 
-[SCREEN: Final Trifecta Agent Logo fading out with a GitHub Repository Link[https://github.com/TheOrionGD/Trifecta.git]
+[SCREEN: Final Trifecta Agent Logo fading out with a GitHub Repository Link[https://github.com/TheOrionGD/Trifecta-Agent.git]
 Voiceover (Optional, soft fade out): "Thank you to everyone who supported this capstone journey."

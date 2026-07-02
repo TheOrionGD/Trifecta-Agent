@@ -605,29 +605,29 @@ async def export_study_plan_pdf(session_id: str) -> StreamingResponse:
                 plan = events[i]["output"]
                 break
 
-        pdf_io = io.BytesIO()
-        pdf_io.write(b"%PDF-1.4\n")
-        pdf_io.write(b"1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n")
-        pdf_io.write(b"2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n")
-        pdf_io.write(b"3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R >>\nendobj\n")
-        
-        # Build text string
-        text_str = f"Trifecta Agent Roadmap\nSession ID: {session_id}\nTopic: {state.get('topic', 'Study roadmap')}\n\n"
-        if plan and plan.get("days"):
-            for d in plan["days"]:
-                text_str += f"Day {d['day']}: {d['focus_topic']}\n"
-                text_str += f"Objective: {d['learning_objective']}\n"
-                text_str += f"Duration: {d.get('estimated_duration_minutes', 30)} min\n\n"
-        else:
-            text_str += "Study roadmap awaiting approval."
+        if not plan:
+            raise HTTPException(status_code=404, detail="Study plan not found.")
 
-        stream_bytes = f"<< /Length {len(text_str) + 40} >>\nstream\nBT\n/F1 12 Tf\n20 800 Td\n({text_str}) Tj\nET\nendstream\nendobj\n".encode("utf-8")
-        pdf_io.write(b"4 0 obj\n" + stream_bytes)
-        pdf_io.write(b"xref\n0 5\n0000000000 65535 f\n0000000009 00000 n\n0000000056 00000 n\n0000000111 00000 n\n0000000202 00000 n\ntrailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n310\n%%EOF\n")
+        plan_data = dict(plan)
+        plan_data["session_id"] = session_id
+        if "topic" not in plan_data:
+            plan_data["topic"] = state.get("topic", "Study roadmap")
         
-        pdf_io.seek(0)
+        history = state.get("historical_quizzes") or []
+        if history and "quiz_score_pct" not in plan_data:
+            plan_data["quiz_score_pct"] = history[-1].get("score_pct", 0)
+            if "question_results" not in plan_data:
+                plan_data["question_results"] = history[-1].get("questions", [])
+            
+        report = state.get("latest_weakness_report") or {}
+        if report and "weaknesses" not in plan_data:
+            plan_data["weaknesses"] = report.get("weaknesses", [])
+
+        from trifecta_agent.pdf_export import generate_study_plan_pdf
+        pdf_bytes = generate_study_plan_pdf(plan_data)
+        
         return StreamingResponse(
-            pdf_io,
+            io.BytesIO(pdf_bytes),
             media_type="application/pdf",
             headers={"Content-Disposition": f"attachment; filename=study_plan_{session_id}.pdf"}
         )

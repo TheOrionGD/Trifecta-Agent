@@ -7,9 +7,6 @@ export default function Upload({ onSelectTopic }) {
   const [topics, setTopics] = useState([]);
   const [pastedText, setPastedText] = useState('');
   const [uploadingText, setUploadingText] = useState(false);
-  const [analysis, setAnalysis] = useState(null);
-  const [analyzing, setAnalyzing] = useState(false);
-  
   const fileInputRef = useRef(null);
   const navigate = useNavigate();
 
@@ -38,28 +35,8 @@ export default function Upload({ onSelectTopic }) {
   const revealGrid = useReveal();
   const revealFiles = useReveal();
   const revealTopics = useReveal();
-  const revealAnalysis = useReveal();
 
-  const fetchAnalysis = async () => {
-    setAnalyzing(true);
-    try {
-      const res = await fetch('/api/document/analysis');
-      if (res.ok) {
-        const data = await res.json();
-        if (data && data.analysis && data.status !== 'empty') {
-          setAnalysis(data.analysis);
-        } else if (data && data.status === 'empty') {
-          setAnalysis(null);
-        }
-      }
-    } catch (err) {
-      console.error('Failed to fetch analysis:', err);
-    } finally {
-      setAnalyzing(false);
-    }
-  };
-
-  // Load existing indexed topics and analysis on mount
+  // Load existing indexed topics on mount
   useEffect(() => {
     fetch('/api/document/topics')
       .then(r => r.ok ? r.json() : null)
@@ -69,8 +46,6 @@ export default function Upload({ onSelectTopic }) {
         }
       })
       .catch(() => {});
-
-    fetchAnalysis();
   }, []);
 
   const handleDragOver = (e) => {
@@ -120,9 +95,6 @@ export default function Upload({ onSelectTopic }) {
         setTopics(prev => Array.from(new Set([...prev, guess])));
       }
 
-      // Refresh embedded analysis
-      fetchAnalysis();
-
     } catch (err) {
       console.error('Upload error:', err);
       setFiles(prev => prev.map(f => 
@@ -169,8 +141,6 @@ export default function Upload({ onSelectTopic }) {
       } else {
         setTopics(prev => Array.from(new Set([...prev, 'Pasted Study Notes'])));
       }
-
-      fetchAnalysis();
     } catch (err) {
       console.error('Text upload error:', err);
       setFiles(prev => prev.map(f => 
@@ -205,34 +175,9 @@ export default function Upload({ onSelectTopic }) {
     navigate('/quiz/setup');
   };
 
-  const renderMarkdown = (md) => {
-    if (!md) return '';
-    let html = md
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
-    
-    html = html.replace(/^### (.*?)$/gm, '<h4 style="color: var(--text-primary); margin-top: 16px; margin-bottom: 8px; font-weight: 600;">$1</h4>');
-    html = html.replace(/^## (.*?)$/gm, '<h3 style="color: var(--text-primary); margin-top: 20px; margin-bottom: 10px; font-weight: 600;">$1</h3>');
-    html = html.replace(/^# (.*?)$/gm, '<h2 style="color: var(--text-primary); margin-top: 24px; margin-bottom: 12px; font-weight: 700;">$1</h2>');
-    
-    html = html.replace(/\*\*(.*?)\*\*/g, '<strong style="color: var(--text-primary); font-weight: 600;">$1</strong>');
-    
-    html = html.replace(/^- (.*?)$/gm, '<li style="margin-bottom: 6px; line-height: 1.4;">$1</li>');
-    html = html.replace(/((?:<li.*?>.*?<\/li>\s*)+)/g, '<ul style="padding-left: 20px; margin-bottom: 12px; color: var(--text-muted);">$1</ul>');
 
-    const paragraphs = html.split(/\n\n+/);
-    html = paragraphs.map(p => {
-      p = p.trim();
-      if (!p) return '';
-      if (p.startsWith('<h') || p.startsWith('<ul') || p.startsWith('<ol') || p.startsWith('<li')) {
-        return p;
-      }
-      return `<p style="margin-bottom: 12px; line-height: 1.5; color: var(--text-muted);">${p}</p>`;
-    }).join('');
 
-    return html;
-  };
+
 
   return (
     <div className="canvas-viewport" style={{ position: 'relative', display: 'block', minHeight: '100vh', height: 'auto', overflowY: 'auto', width: '100%' }}>
@@ -503,82 +448,28 @@ export default function Upload({ onSelectTopic }) {
           </div>
         )}
 
-        {/* BELOW SECTION: Embedded Analysis using Groq LLM */}
-        <div ref={revealAnalysis} className="glass-card reveal-section" style={{
-          width: '100%',
-          padding: 'clamp(24px, 5vw, 40px)',
-          marginTop: '24px',
+        {/* VIEW ANALYSIS CTA */}
+        <div className="reveal-section reveal-visible" style={{
           display: 'flex',
-          flexDirection: 'column',
-          boxSizing: 'border-box'
+          justifyContent: 'center',
+          marginTop: '40px'
         }}>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '20px',
-            flexWrap: 'wrap',
-            gap: '12px',
-            borderBottom: '1px solid var(--border)',
-            paddingBottom: '16px'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <span style={{ fontSize: '24px' }}>🧠</span>
-              <div>
-                <h3 style={{
-                  fontFamily: 'var(--font-display)',
-                  fontWeight: 600,
-                  fontSize: 'var(--fs-subtitle)',
-                  color: 'var(--text-primary)',
-                  margin: 0
-                }}>
-                  Embedded Data Analysis
-                </h3>
-                <span style={{ fontSize: 'var(--fs-small)', color: 'var(--text-muted)' }}>
-                  Powered by Groq LLM vector store synthesis
-                </span>
-              </div>
-            </div>
-            <button
-              onClick={fetchAnalysis}
-              disabled={analyzing}
-              className="btn-pill btn-pill-ghost"
-              style={{
-                padding: '8px 16px',
-                fontSize: 'var(--fs-small)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '6px',
-                cursor: analyzing ? 'wait' : 'pointer'
-              }}
-            >
-              {analyzing ? (
-                <>
-                  <span className="spinner-sweep" style={{ width: '12px', height: '12px', border: '2px solid var(--accent-core)', borderTopColor: 'transparent', borderRadius: '50%' }}></span>
-                  Analyzing...
-                </>
-              ) : (
-                <>🔄 Refresh Analysis</>
-              )}
-            </button>
-          </div>
-
-          {analyzing ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 0', gap: '16px' }}>
-              <span className="spinner-sweep" style={{ width: '32px', height: '32px', border: '3px solid var(--accent-core)', borderTopColor: 'transparent', borderRadius: '50%' }}></span>
-              <span style={{ color: 'var(--text-muted)', fontSize: 'var(--fs-body)' }}>Generating embedded knowledge synthesis via Groq LLM...</span>
-            </div>
-          ) : analysis ? (
-            <div 
-              style={{ fontSize: 'var(--fs-body)', color: 'var(--text-muted)', display: 'flex', flexDirection: 'column', gap: '12px', lineHeight: '1.6' }}
-              dangerouslySetInnerHTML={{ __html: renderMarkdown(analysis) }}
-            />
-          ) : (
-            <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--text-muted)' }}>
-              <p style={{ fontSize: 'var(--fs-body)', marginBottom: '8px', fontWeight: 500 }}>No embedded analysis generated yet.</p>
-              <p style={{ fontSize: 'var(--fs-small)', opacity: 0.8 }}>Upload PDF/TXT/MD files or paste text above to generate instant AI insights with Groq LLM.</p>
-            </div>
-          )}
+          <button
+            onClick={() => navigate('/analysis')}
+            className="btn-pill btn-pill-primary"
+            style={{
+              padding: '14px 32px',
+              fontSize: 'var(--fs-body)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              cursor: 'pointer',
+              boxShadow: '0 4px 12px rgba(217, 119, 6, 0.15)'
+            }}
+          >
+            <span>🧠 View Embedded Data Analysis</span>
+            <span>→</span>
+          </button>
         </div>
       </div>
 

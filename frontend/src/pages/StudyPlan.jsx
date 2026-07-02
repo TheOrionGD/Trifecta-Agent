@@ -143,7 +143,7 @@ export default function StudyPlan() {
     setExporting(true);
     try {
       const response = await fetch(
-        `/api/session/${sessionId}/export-pdf`
+        `/api/export/pdf/${sessionId}`, { method: 'POST' }
       );
       if (!response.ok) throw new Error(`Export failed (${response.status})`);
 

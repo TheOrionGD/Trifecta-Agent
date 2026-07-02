@@ -1,19 +1,23 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Trifecta Agent | Developer Story & Credits</title>
-  
+
   <!-- SEO Meta Tags -->
-  <meta name="description" content="Discover the developer story, mission, team, and acknowledgements behind the Trifecta Agent, a personalized educational AI study coach.">
+  <meta name="description"
+    content="Discover the developer story, mission, team, and acknowledgements behind the Trifecta Agent, a personalized educational AI study coach.">
   <meta name="author" content="Trifecta Team">
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-  
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800;900&display=swap"
+    rel="stylesheet">
+
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
@@ -26,13 +30,13 @@
       --bg-card-hover: #FFE5BF;
       --border-color: rgba(246, 36, 64, 0.15);
       --border-hover: rgba(246, 36, 64, 0.4);
-      
+
       --primary: #F62440;
       --primary-glow: rgba(246, 36, 64, 0.2);
-      
+
       --text-main: #3E2723;
       --text-muted: #795548;
-      
+
       --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
 
@@ -61,6 +65,7 @@
       overflow: hidden;
       pointer-events: none;
     }
+
     .glow-1 {
       position: absolute;
       width: 600px;
@@ -70,6 +75,7 @@
       left: -200px;
       filter: blur(50px);
     }
+
     .glow-2 {
       position: absolute;
       width: 800px;
@@ -80,7 +86,10 @@
       filter: blur(80px);
     }
 
-    h1, h2, h3, h4 {
+    h1,
+    h2,
+    h3,
+    h4 {
       font-family: 'Outfit', sans-serif;
       font-weight: 800;
       letter-spacing: -0.02em;
@@ -93,9 +102,12 @@
       padding: 3rem 1.5rem;
       margin: 0 auto;
     }
-    
+
     @media (min-width: 768px) {
-      .container { padding: 4rem 2rem; max-width: 1200px; }
+      .container {
+        padding: 4rem 2rem;
+        max-width: 1200px;
+      }
     }
 
     /* Mobile First Utility Classes */
@@ -105,8 +117,12 @@
       margin-bottom: 2rem;
       color: var(--primary);
     }
+
     @media (min-width: 768px) {
-      .section-title { font-size: 2.5rem; margin-bottom: 3rem; }
+      .section-title {
+        font-size: 2.5rem;
+        margin-bottom: 3rem;
+      }
     }
 
     .glass-card {
@@ -119,6 +135,7 @@
       position: relative;
       overflow: hidden;
     }
+
     .glass-card:hover {
       background: var(--bg-card-hover);
       border-color: var(--border-hover);
@@ -131,11 +148,19 @@
       grid-template-columns: 1fr;
       gap: 1.5rem;
     }
+
     @media (min-width: 640px) {
-      .grid-responsive { grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+      .grid-responsive {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2rem;
+      }
     }
+
     @media (min-width: 992px) {
-      .grid-responsive { grid-template-columns: repeat(3, 1fr); gap: 2.5rem; }
+      .grid-responsive {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 2.5rem;
+      }
     }
 
     /* 2. Hero Section */
@@ -144,8 +169,14 @@
       margin-bottom: 4rem;
       padding: 2rem 0;
     }
-    @media (min-width: 768px) { .hero { margin-bottom: 6rem; padding: 4rem 0; } }
-    
+
+    @media (min-width: 768px) {
+      .hero {
+        margin-bottom: 6rem;
+        padding: 4rem 0;
+      }
+    }
+
     .badge {
       display: inline-flex;
       align-items: center;
@@ -170,7 +201,12 @@
       color: var(--primary);
       margin-bottom: 1rem;
     }
-    @media (min-width: 768px) { .hero h1 { font-size: 4.5rem; } }
+
+    @media (min-width: 768px) {
+      .hero h1 {
+        font-size: 4.5rem;
+      }
+    }
 
     .hero p {
       font-size: 1.1rem;
@@ -179,7 +215,12 @@
       margin: 0 auto;
       font-weight: 500;
     }
-    @media (min-width: 768px) { .hero p { font-size: 1.25rem; } }
+
+    @media (min-width: 768px) {
+      .hero p {
+        font-size: 1.25rem;
+      }
+    }
 
     /* 3. Story Section */
     .story-section {
@@ -187,136 +228,385 @@
       border-width: 3px;
       background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-base) 100%);
     }
-    @media (min-width: 768px) { .story-section { margin-bottom: 6rem; padding: 3rem 4rem; } }
-    
-    .story-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
-    .story-icon { font-size: 2rem; color: var(--primary); }
-    .story-title { font-size: 2rem; color: var(--text-main); }
-    
-    .story-text { color: var(--text-muted); font-size: 1.05rem; margin-bottom: 1.5rem; font-weight: 500;}
+
+    @media (min-width: 768px) {
+      .story-section {
+        margin-bottom: 6rem;
+        padding: 3rem 4rem;
+      }
+    }
+
+    .story-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .story-icon {
+      font-size: 2rem;
+      color: var(--primary);
+    }
+
+    .story-title {
+      font-size: 2rem;
+      color: var(--text-main);
+    }
+
+    .story-text {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      margin-bottom: 1.5rem;
+      font-weight: 500;
+    }
+
     .story-quote {
-      font-size: 1.2rem; font-style: italic; color: var(--primary);
+      font-size: 1.2rem;
+      font-style: italic;
+      color: var(--primary);
       border-left: 4px solid var(--primary);
-      padding-left: 1.25rem; margin: 2rem 0; font-weight: 600; line-height: 1.6;
+      padding-left: 1.25rem;
+      margin: 2rem 0;
+      font-weight: 600;
+      line-height: 1.6;
       background: var(--primary-glow);
       padding: 1.5rem;
       border-radius: 0 16px 16px 0;
     }
+
     @media (min-width: 768px) {
-      .story-quote { font-size: 1.35rem; }
-      .story-text { font-size: 1.15rem; }
+      .story-quote {
+        font-size: 1.35rem;
+      }
+
+      .story-text {
+        font-size: 1.15rem;
+      }
     }
 
     /* 4. Features Section */
-    .features-section { margin-bottom: 4rem; }
-    @media (min-width: 768px) { .features-section { margin-bottom: 6rem; } }
-    
-    .feature-card { text-align: center; display: flex; flex-direction: column; align-items: center; }
-    .feature-icon {
-      width: 64px; height: 64px; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center;
-      background: var(--primary-glow); color: var(--primary); font-size: 1.75rem; margin-bottom: 1.25rem;
-      border: 2px solid var(--primary); transition: var(--transition);
+    .features-section {
+      margin-bottom: 4rem;
     }
-    .feature-card:hover .feature-icon { background: var(--primary); color: #fff; box-shadow: 0 0 20px var(--primary-glow); transform: scale(1.1) rotate(10deg); }
-    .feature-card h3 { font-size: 1.35rem; margin-bottom: 0.75rem; }
-    .feature-card p { font-size: 1rem; color: var(--text-muted); font-weight: 500;}
+
+    @media (min-width: 768px) {
+      .features-section {
+        margin-bottom: 6rem;
+      }
+    }
+
+    .feature-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .feature-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--primary-glow);
+      color: var(--primary);
+      font-size: 1.75rem;
+      margin-bottom: 1.25rem;
+      border: 2px solid var(--primary);
+      transition: var(--transition);
+    }
+
+    .feature-card:hover .feature-icon {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 0 20px var(--primary-glow);
+      transform: scale(1.1) rotate(10deg);
+    }
+
+    .feature-card h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .feature-card p {
+      font-size: 1rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
 
     /* 5. Tech Stack Section */
-    .tech-section { margin-bottom: 4rem; text-align: center; }
-    @media (min-width: 768px) { .tech-section { margin-bottom: 6rem; } }
-    
-    .tech-grid {
-      display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;
+    .tech-section {
+      margin-bottom: 4rem;
+      text-align: center;
     }
-    @media (min-width: 480px) { .tech-grid { grid-template-columns: repeat(3, 1fr); } }
-    @media (min-width: 768px) { .tech-grid { grid-template-columns: repeat(6, 1fr); } }
-    
+
+    @media (min-width: 768px) {
+      .tech-section {
+        margin-bottom: 6rem;
+      }
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 480px) {
+      .tech-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .tech-grid {
+        grid-template-columns: repeat(6, 1fr);
+      }
+    }
+
     .tech-pill {
-      background: var(--bg-card); border: 2px solid var(--border-color); border-radius: 20px;
-      padding: 1.5rem 0.5rem; display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem 0.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
       transition: var(--transition);
       box-shadow: 0 4px 15px rgba(246, 36, 64, 0.05);
     }
-    .tech-pill:hover { background: var(--bg-card-hover); border-color: var(--primary); transform: translateY(-5px); }
-    .tech-pill i { font-size: 2.5rem; color: var(--primary); }
-    .tech-pill span { font-size: 0.9rem; font-weight: 700; color: var(--text-main); font-family: 'Outfit', sans-serif; }
+
+    .tech-pill:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--primary);
+      transform: translateY(-5px);
+    }
+
+    .tech-pill i {
+      font-size: 2.5rem;
+      color: var(--primary);
+    }
+
+    .tech-pill span {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-family: 'Outfit', sans-serif;
+    }
 
     /* 6. Team Section */
-    .team-section { margin-bottom: 4rem; }
-    @media (min-width: 768px) { .team-section { margin-bottom: 6rem; } }
-    
-    .dev-card { text-align: center; display: flex; flex-direction: column; align-items: center; padding: 2.5rem 1.5rem; }
-    
+    .team-section {
+      margin-bottom: 4rem;
+    }
+
+    @media (min-width: 768px) {
+      .team-section {
+        margin-bottom: 6rem;
+      }
+    }
+
+    .dev-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2.5rem 1.5rem;
+    }
+
     .avatar-wrapper {
-      width: 100px; height: 100px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: center;
-      border-radius: 50%; background: var(--primary); padding: 4px;
-      box-shadow: 0 8px 25px var(--primary-glow); transition: var(--transition);
+      width: 100px;
+      height: 100px;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--primary);
+      padding: 4px;
+      box-shadow: 0 8px 25px var(--primary-glow);
+      transition: var(--transition);
     }
-    @media (min-width: 768px) { .avatar-wrapper { width: 120px; height: 120px; } }
-    .dev-card:hover .avatar-wrapper { transform: rotate(10deg) scale(1.05); box-shadow: 0 12px 35px var(--primary-glow); }
-    
+
+    @media (min-width: 768px) {
+      .avatar-wrapper {
+        width: 120px;
+        height: 120px;
+      }
+    }
+
+    .dev-card:hover .avatar-wrapper {
+      transform: rotate(10deg) scale(1.05);
+      box-shadow: 0 12px 35px var(--primary-glow);
+    }
+
     .avatar-inner {
-      width: 100%; height: 100%; background: var(--bg-base); border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      font-size: 2.5rem; color: var(--primary);
+      width: 100%;
+      height: 100%;
+      background: var(--bg-base);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+      color: var(--primary);
     }
-    @media (min-width: 768px) { .avatar-inner { font-size: 3rem; } }
-    
-    .dev-name { font-size: 1.5rem; font-weight: 800; color: var(--text-main); }
-    
-    .dev-role { font-family: 'Outfit', sans-serif; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary); font-weight: 700; margin: 0.5rem 0 1rem; }
-    
-    .dev-bio { font-size: 1rem; color: var(--text-muted); margin-bottom: 1.5rem; flex-grow: 1; font-weight: 500;}
-    
-    .social-links { display: flex; gap: 1rem; margin-top: auto; }
+
+    @media (min-width: 768px) {
+      .avatar-inner {
+        font-size: 3rem;
+      }
+    }
+
+    .dev-name {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .dev-role {
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--primary);
+      font-weight: 700;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .dev-bio {
+      font-size: 1rem;
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+      font-weight: 500;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1rem;
+      margin-top: auto;
+    }
+
     .social-btn {
-      width: 48px; height: 48px; border-radius: 14px; background: var(--bg-base); border: 2px solid var(--border-color);
-      color: var(--primary); font-size: 1.25rem; display: flex; align-items: center; justify-content: center; text-decoration: none; transition: var(--transition);
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--bg-base);
+      border: 2px solid var(--border-color);
+      color: var(--primary);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      transition: var(--transition);
       box-shadow: 0 4px 10px rgba(246, 36, 64, 0.05);
     }
-    .social-btn:hover { transform: scale(1.15) rotate(-5deg); background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 8px 20px var(--primary-glow); }
+
+    .social-btn:hover {
+      transform: scale(1.15) rotate(-5deg);
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px var(--primary-glow);
+    }
 
     /* 7. Acknowledgements */
     .acknowledgements {
-      margin-bottom: 4rem; border: 3px solid var(--border-color);
+      margin-bottom: 4rem;
+      border: 3px solid var(--border-color);
     }
+
     .ack-item {
-      padding: 1.5rem; background: var(--bg-base); border: 2px solid var(--border-color); border-radius: 20px;
-      display: flex; align-items: flex-start; gap: 1.25rem; transition: var(--transition);
+      padding: 1.5rem;
+      background: var(--bg-base);
+      border: 2px solid var(--border-color);
+      border-radius: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 1.25rem;
+      transition: var(--transition);
       box-shadow: 0 4px 15px rgba(246, 36, 64, 0.03);
     }
-    .ack-item:hover { border-color: var(--primary); transform: translateY(-5px); box-shadow: 0 12px 25px var(--primary-glow); }
-    .ack-icon { font-size: 1.75rem; color: var(--primary); margin-top: 0.25rem; }
-    .ack-content h4 { font-size: 1.15rem; color: var(--text-main); margin-bottom: 0.5rem; }
-    .ack-content p { font-size: 0.95rem; color: var(--text-muted); font-weight: 500;}
+
+    .ack-item:hover {
+      border-color: var(--primary);
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px var(--primary-glow);
+    }
+
+    .ack-icon {
+      font-size: 1.75rem;
+      color: var(--primary);
+      margin-top: 0.25rem;
+    }
+
+    .ack-content h4 {
+      font-size: 1.15rem;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .ack-content p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
 
     /* 8. Footer */
-    footer { text-align: center; padding: 2.5rem 0; border-top: 2px solid var(--border-color); color: var(--text-muted); font-size: 1rem; font-weight: 600;}
-    footer a { color: var(--primary); text-decoration: none; font-weight: 700; transition: var(--transition); }
-    footer a:hover { text-decoration: underline; }
+    footer {
+      text-align: center;
+      padding: 2.5rem 0;
+      border-top: 2px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 700;
+      transition: var(--transition);
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
 
     @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
     }
   </style>
 </head>
+
 <body>
-  
+
   <div class="ambient-glow">
     <div class="glow-1"></div>
     <div class="glow-2"></div>
   </div>
 
   <div class="container">
-    
+
     <!-- Hero Section -->
     <header class="hero">
       <div class="badge">
         <i class="fa-solid fa-graduation-cap"></i> Kaggle Capstone Project
       </div>
       <h1>Trifecta Agent</h1>
-      <p>An advanced, secure, and personalized educational AI tutor designed with a multi-agent hierarchy using the Google Agents SDK.</p>
+      <p>An advanced, secure, and personalized educational AI tutor designed with a multi-agent hierarchy using the
+        Google Agents SDK.</p>
     </header>
 
     <!-- Developer Story Section -->
@@ -326,58 +616,79 @@
         <h2 class="story-title">Developer Story</h2>
       </div>
       <p class="story-text">
-        Traditional learning systems are rigid, treating class cohorts as uniform blocks. When students study, they often focus on what they are already good at, leaving critical blind spots unaddressed. 
+        Traditional learning systems are rigid, treating class cohorts as uniform blocks. When students study, they
+        often focus on what they are already good at, leaving critical blind spots unaddressed.
       </p>
       <div class="story-quote">
-        "Education should be about studying smart, not just studying hard. We built the Trifecta Agent to democratize personalized tutoring. By helping students automatically identify and target their blind spots, we hope to make effective, adaptive learning accessible to everyone."
+        "Education should be about studying smart, not just studying hard. We built the Trifecta Agent to democratize
+        personalized tutoring. By helping students automatically identify and target their blind spots, we hope to make
+        effective, adaptive learning accessible to everyone."
       </div>
       <p class="story-text">
-        The <strong>Trifecta Agent</strong> solves this problem dynamically. By integrating a turn-by-turn interactive diagnostic quiz, analyzing performance details programmatically, and combining indexed study material via a custom FastMCP server, the system crafts personalized, high-quality 7-day study paths. 
+        The <strong>Trifecta Agent</strong> solves this problem dynamically. By integrating a turn-by-turn interactive
+        diagnostic quiz, analyzing performance details programmatically, and combining indexed study material via a
+        custom FastMCP server, the system crafts personalized, high-quality 7-day study paths.
       </p>
       <p class="story-text">
-        To bridge safety and education, we designed a multi-step moderation and security pipeline. Presidio-driven PII scrubbing ensures data privacy, while dual Human-in-the-Loop approval layers ensure that parents, teachers, and moderators remain fully in control of the educational journey.
+        To bridge safety and education, we designed a multi-step moderation and security pipeline. Presidio-driven PII
+        scrubbing ensures data privacy, while dual Human-in-the-Loop approval layers ensure that parents, teachers, and
+        moderators remain fully in control of the educational journey.
       </p>
+    </section>
+
+    <!-- Video Demonstration Section -->
+    <section class="glass-card" style="margin-bottom: 4rem; text-align: center; padding: 2rem;">
+      <h2 class="section-title" style="margin-bottom: 1.5rem;">Video Demonstration</h2>
+      <div style="position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden;">
+        <iframe width="560" height="315" src="https://www.youtube.com/embed/YrWtIcUnS5M?si=ncdNropW7OtqhK96&amp;controls=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;"></iframe>
+      </div>
     </section>
 
     <!-- Features Section -->
     <section class="features-section">
       <h2 class="section-title">Key Capabilities</h2>
       <div class="grid-responsive">
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
           <h3>Adaptive Quizzing</h3>
-          <p>Dynamically adjusts question difficulty based on rolling score accuracy, preventing discouragement while ensuring a rigorous test.</p>
+          <p>Dynamically adjusts question difficulty based on rolling score accuracy, preventing discouragement while
+            ensuring a rigorous test.</p>
         </div>
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-book-open-reader"></i></div>
           <h3>MCP Vector Store</h3>
-          <p>Grounds generated content using a FastMCP-powered retrieval system. Ingests PDFs and URLs into a local TF-IDF semantic index.</p>
+          <p>Grounds generated content using a FastMCP-powered retrieval system. Ingests PDFs and URLs into a local
+            TF-IDF semantic index.</p>
         </div>
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
           <h3>Security Pipeline</h3>
-          <p>Scrub PII instantly using Microsoft Presidio and preemptively block prompt-injection attacks with integrated guardrails.</p>
+          <p>Scrub PII instantly using Microsoft Presidio and preemptively block prompt-injection attacks with
+            integrated guardrails.</p>
         </div>
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-calendar-check"></i></div>
           <h3>Smart Study Planner</h3>
-          <p>Generates deterministic 7-day schedules focusing explicitly on flagged weakness topics, complete with offline PDF exports.</p>
+          <p>Generates deterministic 7-day schedules focusing explicitly on flagged weakness topics, complete with
+            offline PDF exports.</p>
         </div>
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-user-check"></i></div>
           <h3>Human in the Loop</h3>
-          <p>Pauses workflow execution to request parent, teacher, or moderator approval before resolving critical educational decisions.</p>
+          <p>Pauses workflow execution to request parent, teacher, or moderator approval before resolving critical
+            educational decisions.</p>
         </div>
-        
+
         <div class="glass-card feature-card">
           <div class="feature-icon"><i class="fa-solid fa-laptop-code"></i></div>
           <h3>Modern Interfaces</h3>
-          <p>Provides dual UIs: A responsive React SPA for students and a comprehensive FastAPI glassmorphic console for teachers, plus seamless CLI testing via the <strong>ADK Playground</strong>.</p>
+          <p>Provides dual UIs: A responsive React SPA for students and a comprehensive FastAPI glassmorphic console for
+            teachers, plus seamless CLI testing via the <strong>ADK Playground</strong>.</p>
         </div>
 
       </div>
@@ -426,10 +737,13 @@
           </div>
           <h3 class="dev-name">Godfrey T R</h3>
           <p class="dev-role">Lead AI Architect</p>
-          <p class="dev-bio">Spearheaded the design of the multi-agent graph hierarchy, state models, and structured orchestrations using the Google Agents SDK.</p>
+          <p class="dev-bio">Spearheaded the design of the multi-agent graph hierarchy, state models, and structured
+            orchestrations using the Google Agents SDK.</p>
           <div class="social-links">
-            <a href="https://github.com/TheOrionGD/" target="_blank" rel="noopener noreferrer" class="social-btn github" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/theoriongd" target="_blank" rel="noopener noreferrer" class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/TheOrionGD/" target="_blank" rel="noopener noreferrer" class="social-btn github"
+              title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/theoriongd" target="_blank" rel="noopener noreferrer"
+              class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
           </div>
         </div>
 
@@ -440,10 +754,13 @@
           </div>
           <h3 class="dev-name">Arjun S N</h3>
           <p class="dev-role">Frontend Systems</p>
-          <p class="dev-bio">Crafted the responsive SPA student workspace portal, integrated the FastAPI backend layers, and polished the responsive telemetry layouts.</p>
+          <p class="dev-bio">Crafted the responsive SPA student workspace portal, integrated the FastAPI backend layers,
+            and polished the responsive telemetry layouts.</p>
           <div class="social-links">
-            <a href="https://github.com/arjunestudios-sys" target="_blank" rel="noopener noreferrer" class="social-btn github" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/s-n-arjun-7a98042a3/" target="_blank" rel="noopener noreferrer" class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/arjunestudios-sys" target="_blank" rel="noopener noreferrer"
+              class="social-btn github" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/s-n-arjun-7a98042a3/" target="_blank" rel="noopener noreferrer"
+              class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
           </div>
         </div>
 
@@ -454,10 +771,13 @@
           </div>
           <h3 class="dev-name">Abdul Razeek A</h3>
           <p class="dev-role">Security Engineer</p>
-          <p class="dev-bio">Engineered the Presidio protection safeguards, integrated FastMCP vector store ingestion, and designed secure human review interrupts.</p>
+          <p class="dev-bio">Engineered the Presidio protection safeguards, integrated FastMCP vector store ingestion,
+            and designed secure human review interrupts.</p>
           <div class="social-links">
-            <a href="https://github.com/ABDUL-RAZEEK-A" target="_blank" rel="noopener noreferrer" class="social-btn github" title="GitHub"><i class="fa-brands fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/abdul-razeek-2369962a2/" target="_blank" rel="noopener noreferrer" class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="https://github.com/ABDUL-RAZEEK-A" target="_blank" rel="noopener noreferrer"
+              class="social-btn github" title="GitHub"><i class="fa-brands fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/abdul-razeek-2369962a2/" target="_blank" rel="noopener noreferrer"
+              class="social-btn linkedin" title="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
           </div>
         </div>
 
@@ -471,16 +791,18 @@
         <h2 class="story-title">Special Acknowledgements</h2>
       </div>
       <p class="story-text" style="margin-bottom: 2rem;">
-        This application was engineered as a capstone submission for the Kaggle course. We are extremely grateful for the support and guidance of our mentors and communities:
+        This application was engineered as a capstone submission for the Kaggle course. We are extremely grateful for
+        the support and guidance of our mentors and communities:
       </p>
-      
+
       <div class="grid-responsive" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
-        
+
         <div class="ack-item">
           <i class="fa-solid fa-graduation-cap ack-icon"></i>
           <div class="ack-content">
             <h4>Kaggle Instructors</h4>
-            <p>For designing comprehensive training tracks, providing computational test beds, and hosting this capstone framework challenge.</p>
+            <p>For designing comprehensive training tracks, providing computational test beds, and hosting this capstone
+              framework challenge.</p>
           </div>
         </div>
 
@@ -488,7 +810,8 @@
           <i class="fa-solid fa-terminal ack-icon"></i>
           <div class="ack-content">
             <h4>Google SDK Dev Team</h4>
-            <p>For building the robust Google Agents SDK framework and the ADK tooling system that powered our orchestration graph.</p>
+            <p>For building the robust Google Agents SDK framework and the ADK tooling system that powered our
+              orchestration graph.</p>
           </div>
         </div>
 
@@ -496,7 +819,8 @@
           <i class="fa-solid fa-users-viewfinder ack-icon"></i>
           <div class="ack-content">
             <h4>Open Source Community</h4>
-            <p>For contributing the packages that enabled Presidio analyzer scrubbers, Vite, React, ChartJS, and beautiful styling tools.</p>
+            <p>For contributing the packages that enabled Presidio analyzer scrubbers, Vite, React, ChartJS, and
+              beautiful styling tools.</p>
           </div>
         </div>
 
@@ -506,9 +830,11 @@
     <!-- Footer -->
     <footer>
       <p>&copy; 2026 Trifecta Agent. Open-sourced under the Apache 2.0 License.</p>
-      <p style="margin-top: 0.5rem;">Explore the project repository on <a href="https://github.com/TheOrionGD/Trifecta" target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
+      <p style="margin-top: 0.5rem;">Explore the project repository on <a href="https://github.com/TheOrionGD/Trifecta"
+          target="_blank" rel="noopener noreferrer">GitHub</a>.</p>
     </footer>
 
   </div>
 </body>
+
 </html>

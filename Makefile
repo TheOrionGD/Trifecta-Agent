@@ -5,22 +5,22 @@ fonts:
 	.venv\Scripts\python.exe scripts\download_fonts.py
 
 install: fonts
-	pip install -e ".[dev]"
+	uv sync --all-extras
 
 install-frontend:
-	cd frontend && npm install
+	cd frontend && npm.cmd install
 
 playground:
 	.venv\Scripts\uvicorn.exe trifecta_agent.fast_api_app:app --port 8001
 
 student-ui:
-	cd frontend && npm run dev
+	cd frontend && npm.cmd run dev
 
 dashboard:
 	.venv\Scripts\uvicorn.exe trifecta_agent.dashboard:app --port 8080 --reload
 
 dev:
-	npx concurrently "npm run dev --prefix frontend" ".venv\Scripts\uvicorn.exe trifecta_agent.dashboard:app --port 8080 --reload"
+	npx.cmd concurrently "npm.cmd run dev --prefix frontend" ".venv\Scripts\uvicorn.exe trifecta_agent.dashboard:app --port 8080 --reload"
 
 generate-traces:
 	.venv\Scripts\python.exe tests/eval/generate_traces.py

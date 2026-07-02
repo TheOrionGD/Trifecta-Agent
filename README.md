@@ -2,6 +2,10 @@
 
 The **Trifecta** is an advanced educational AI assistant built using the Google Agents SDK. It designs personalized, multi-turn study pathways tailored to individual student needs by dynamically diagnosing knowledge gaps, checking inputs for security violations, retrieving reference material via an MCP retrieval-augmented generation (RAG) vector store, and yielding structured 7-day study plans. Incorporating two distinct Human-in-the-Loop (HITL) checkpoints—one for security moderation and another for parent/teacher study plan approval—the system ensures that educational material is safe, relevant, and fully aligned with pedagogical requirements.
 
+## 🎥 Video Demonstration
+
+[![Trifecta Agent Demonstration](https://img.youtube.com/vi/YrWtIcUnS5M/0.jpg)](https://youtu.be/YrWtIcUnS5M)
+
 ## 🏗️ Architecture and Agent Hierarchy
 
 The agent workflow is structured as a directed graph of nodes orchestrating different sub-agents and validation rules. Below is the ASCII architecture diagram showing the execution path:

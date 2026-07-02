@@ -36,7 +36,7 @@ while ($true) {
     Write-StyledHeader "TRIFECTA AGENT - DEVELOPMENT CONTROL PANEL"
     Write-Host "Please select an option:" -ForegroundColor Gray
     Write-Host "  [1] Run All Services (Frontend, Backend, & ADK Playground) in separate windows" -ForegroundColor $ColorSuccess
-    Write-Host "  [2] Run dev servers concurrently in one shell (using make dev)" -ForegroundColor $ColorSuccess
+    Write-Host "  [2] Run dev servers concurrently in one shell (using npx concurrently)" -ForegroundColor $ColorSuccess
     Write-Host "  [3] Install All Dependencies (Python virtual environment & Frontend npm)" -ForegroundColor $ColorWarning
     Write-Host "  [4] Run Frontend only (port 7860)" -ForegroundColor White
     Write-Host "  [5] Run Backend Dashboard only (port 8080)" -ForegroundColor White
@@ -52,31 +52,35 @@ while ($true) {
     switch ($choice) {
         "1" {
             Write-Host "Starting all services in separate windows..." -ForegroundColor $ColorInfo
-            Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD\frontend'; npm run dev`""
+            Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD\frontend'; npm.cmd run dev`""
             Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD'; & '$venv\python.exe' -m uvicorn trifecta_agent.dashboard:app --port 8080 --reload`""
             Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD'; & '$venv\python.exe' -m uvicorn trifecta_agent.fast_api_app:app --port 8001`""
         }
         "2" {
             Write-Host "Starting dev servers concurrently..." -ForegroundColor $ColorInfo
-            $concurrentArgs = 'concurrently "npm run dev --prefix frontend" "{0}\python.exe -m uvicorn trifecta_agent.dashboard:app --port 8080 --reload"' -f $venv
-            Start-Process npx -ArgumentList $concurrentArgs -NoNewWindow -Wait
+            $concurrentArgs = 'concurrently "npm.cmd run dev --prefix frontend" "{0}\python.exe -m uvicorn trifecta_agent.dashboard:app --port 8080 --reload"' -f $venv
+            Start-Process cmd.exe -ArgumentList "/c npx.cmd $concurrentArgs" -NoNewWindow -Wait
         }
         "3" {
             Write-Host "Installing all dependencies..." -ForegroundColor $ColorInfo
-            Start-Process "$venv\python.exe" -ArgumentList '-m pip install -e ".[dev]"' -NoNewWindow -Wait
-            Start-Process npm -ArgumentList "install" -WorkingDirectory "frontend" -NoNewWindow -Wait
+            Write-Host "  [i] Syncing Python dependencies with uv..." -ForegroundColor Gray
+            uv sync --all-extras
+            Write-Host "  [i] Installing frontend npm packages..." -ForegroundColor Gray
+            Push-Location "$PWD\frontend"
+            npm.cmd install
+            Pop-Location
         }
         "4" {
             Write-Host "Starting Frontend only..." -ForegroundColor $ColorInfo
-            Start-Process npm -ArgumentList "run dev" -WorkingDirectory "frontend" -NoNewWindow -Wait
+            Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD\frontend'; npm.cmd run dev`""
         }
         "5" {
             Write-Host "Starting Backend Dashboard only..." -ForegroundColor $ColorInfo
-            Start-Process "$venv\python.exe" -ArgumentList "-m uvicorn trifecta_agent.dashboard:app --port 8080 --reload" -NoNewWindow -Wait
+            Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD'; & '$venv\python.exe' -m uvicorn trifecta_agent.dashboard:app --port 8080 --reload`""
         }
         "6" {
             Write-Host "Starting ADK Playground only..." -ForegroundColor $ColorInfo
-            Start-Process "$venv\python.exe" -ArgumentList "-m uvicorn trifecta_agent.fast_api_app:app --port 8001" -NoNewWindow -Wait
+            Start-Process powershell -ArgumentList "-NoExit -Command `"cd '$PWD'; & '$venv\python.exe' -m uvicorn trifecta_agent.fast_api_app:app --port 8001`""
         }
         "7" {
             Write-Host "TERMINATING ALL SERVICES..." -ForegroundColor $ColorWarning

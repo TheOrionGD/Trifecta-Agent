@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Home from './pages/Home.jsx';
 import Upload from './pages/Upload.jsx';
+import Analysis from './pages/Analysis.jsx';
 import QuizSetup from './pages/QuizSetup.jsx';
 import ActiveQuiz from './pages/ActiveQuiz.jsx';
 import Results from './pages/Results.jsx';
@@ -37,12 +38,13 @@ function TransitionContainer({ children }) {
     if (transitionStage === 'stable') return '';
     
     const getIndex = (path) => {
-      if (path.startsWith('/quiz/') && path.endsWith('/plan')) return 5;
-      if (path.startsWith('/quiz/') && path.endsWith('/results')) return 4;
-      if (path.startsWith('/quiz/') && !path.includes('/setup')) return 3;
-      if (path === '/quiz/setup') return 2;
+      if (path === '/sessions') return 7;
+      if (path.startsWith('/quiz/') && path.endsWith('/plan')) return 6;
+      if (path.startsWith('/quiz/') && path.endsWith('/results')) return 5;
+      if (path.startsWith('/quiz/') && !path.includes('/setup')) return 4;
+      if (path === '/quiz/setup') return 3;
+      if (path === '/analysis') return 2;
       if (path === '/upload') return 1;
-      if (path === '/sessions') return 6;
       return 0; // default home
     };
 
@@ -56,12 +58,13 @@ function TransitionContainer({ children }) {
 
   const getIncomingClass = () => {
     const getIndex = (path) => {
-      if (path.startsWith('/quiz/') && path.endsWith('/plan')) return 5;
-      if (path.startsWith('/quiz/') && path.endsWith('/results')) return 4;
-      if (path.startsWith('/quiz/') && !path.includes('/setup')) return 3;
-      if (path === '/quiz/setup') return 2;
+      if (path === '/sessions') return 7;
+      if (path.startsWith('/quiz/') && path.endsWith('/plan')) return 6;
+      if (path.startsWith('/quiz/') && path.endsWith('/results')) return 5;
+      if (path.startsWith('/quiz/') && !path.includes('/setup')) return 4;
+      if (path === '/quiz/setup') return 3;
+      if (path === '/analysis') return 2;
       if (path === '/upload') return 1;
-      if (path === '/sessions') return 6;
       return 0;
     };
 
@@ -118,6 +121,7 @@ function MainApp() {
           <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/home" element={<Home onStartQuizClick={handleStartQuizClick} />} />
           <Route path="/upload" element={<Upload onSelectTopic={setTopic} />} />
+          <Route path="/analysis" element={<Analysis />} />
           <Route path="/quiz/setup" element={<QuizSetup topic={topic} setTopic={setTopic} />} />
           <Route path="/quiz/:sessionId" element={<ActiveQuiz />} />
           <Route path="/quiz/:sessionId/results" element={<Results />} />
