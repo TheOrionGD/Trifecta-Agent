@@ -1,0 +1,799 @@
+================================================================================
+PERSONALIZED STUDY COACH AGENT — BUILD FROM SCRATCH (MASTER PROMPT FILE)
+Kaggle × Google "5-Day AI Agents Intensive" | Agents for Good — Education Track
+Deadline: July 6, 2026
+================================================================================
+
+HOW TO USE THIS FILE
+---------------------
+This is a sequential vibe-coding chain. Copy ONE prompt block at a time into
+your coding assistant (e.g. Google AI Studio), execute it, review/confirm the
+output, then move to the next block. Do not skip blocks — each one assumes the
+previous one is complete. There is no prior codebase to reuse; everything is
+built fresh starting at Prompt 1.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 1 — TOOLCHAIN + PROJECT SCAFFOLD
+════════════════════════════════════════════════════════════════════════════════
+
+Install the agents-cli toolchain and its ADK skills so you can help me build an
+ADK agent from scratch. Run "uvx google-agents-cli setup", then confirm with
+"agents-cli info" and list all the skills that are available.
+
+Create a brand-new directory called "study-coach-agent" and initialize it with
+the ADK starter template. Tell me when it is ready.
+
+Load your adk-cheatsheet, adk-scaffold, and google-agents-cli-workflow skills
+and confirm they're active. For this project we use ADK 2.0 (google-adk>=2.0.0a0),
+so use the new graph Workflow API (function nodes, edges, and RequestInput for
+human-in-the-loop steps) — not the 1.x SequentialAgent / LlmAgent style. This
+constraint applies to every prompt below; do not regress to the legacy pattern
+at any point.
+
+Set up local authentication in a .env file. I'll use either a Google AI Studio
+API key or my own Google Cloud project — configure whichever applies and tell
+me if there's a gcloud command I need to run, and where to obtain the API keys
+from (note: aistudio.google.com/apikey for the AI Studio path).
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 2 — CORE MULTI-AGENT ARCHITECTURE
+════════════════════════════════════════════════════════════════════════════════
+
+I'm building a Personalized Study Coach as an ADK 2.0 graph workflow — use the
+new Workflow graph API (function nodes wired together by edges, with
+RequestInput for the human-in-the-loop step), not the 1.x SequentialAgent /
+LlmAgent style.
+
+Here's the behavior I want, as a hierarchical multi-agent system with one
+Orchestrator Agent delegating to three sub-agents:
+
+  1. QUIZ AGENT
+     - Input: a topic string and a difficulty level (easy/medium/hard)
+     - Generates 5 multiple-choice questions via the LLM
+     - Accepts student answers one at a time and scores them
+     - Outputs a structured result: {topic, score_pct, per_question_results}
+
+  2. WEAKNESS TRACKER AGENT
+     - Input: one or more quiz results (current + historical, if any)
+     - Pure Python logic (no LLM): any topic/subtopic scoring below 60% is
+       flagged as a weakness with a priority level (high/medium/low based on
+       how far below threshold)
+     - Outputs: {weaknesses: [{topic, score, priority}]}
+
+  3. STUDY PLAN GENERATOR AGENT
+     - Input: the weakness report
+     - Uses the LLM to generate a 7-day personalized study plan: daily focus
+       topic, learning objective, suggested resources, estimated duration
+     - Outputs structured JSON, one entry per day
+
+Routing logic between these agents lives in Python code — the LLM is only
+invoked for question generation, answer evaluation feedback, and plan
+narration, never for the routing decisions themselves.
+
+Put the model name (gemini-2.0-flash-lite) and all thresholds/config (the 60%
+weakness cutoff, quiz length, plan length) in a config.py file. Put the whole
+system under study_coach_agent/.
+
+Walk me through the graph you wired up step by step, highlighting the nodes,
+edges, and where the human-in-the-loop pause sits, and what I should be paying
+attention to.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 3 — MCP DOCUMENT INGESTION SERVER
+════════════════════════════════════════════════════════════════════════════════
+
+Add an MCP (Model Context Protocol) server for document ingestion so the Quiz
+Agent and Study Plan Generator can ground their output in the student's actual
+study materials rather than general knowledge.
+
+The server should:
+  - Accept PDF, TXT, and Markdown uploads
+  - Chunk the text and index it into an in-memory vector store
+  - Expose a single tool: search_documents(query, top_k) → relevant chunks
+  - Be registered with the ADK agent config so both the Quiz Agent and Study
+    Plan Generator can call it as a tool node in the graph before generating
+    output
+
+Place this in mcp_server/. Show me exactly how it's registered and how it
+slots into the existing graph from Prompt 2.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 4 — SECURITY CHECKPOINT (PII + PROMPT INJECTION)
+════════════════════════════════════════════════════════════════════════════════
+
+Let's add security controls to the graph. Before any student-submitted free
+text (quiz answers, notes) reaches the LLM, add a security checkpoint node to
+the graph that does two things:
+
+  1. Scrub personal data using Microsoft Presidio — names, emails, phone
+     numbers, SSNs, and student IDs must never reach the model or the logs.
+     Remember which categories were redacted (not the values) for the audit
+     trail.
+
+  2. Defend against prompt injection — if the submitted text is stuffed with
+     instructions trying to override system behavior (e.g. "ignore previous
+     instructions", "you are now", "reveal your system prompt", or attempts to
+     force a perfect score or skip the weakness tracker), don't let the model
+     see it at all: route it straight to a human reviewer via RequestInput and
+     flag it as a security event.
+
+Clean inputs continue on to the relevant sub-agent normally. Show me how this
+checkpoint slots into the graph from Prompt 2/3, including the before/after
+edges.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 5 — HUMAN-IN-THE-LOOP CHECKPOINTS
+════════════════════════════════════════════════════════════════════════════════
+
+Add Human-in-the-Loop review using ADK 2.0's RequestInput node at two points
+in the graph:
+
+  SCENARIO A — STUDY PLAN APPROVAL
+    After the Study Plan Generator produces a plan, pause the workflow and
+    present it to a teacher/parent for approval before it's delivered to the
+    student. The human can:
+      - Approve → deliver as-is
+      - Request revision with a note → regenerate incorporating the note
+      - Reject → cancel and notify the student
+
+  SCENARIO B — SECURITY ESCALATION
+    When the Prompt 4 checkpoint flags a prompt-injection attempt, pause and
+    ask a human moderator to review the raw (unredacted-to-model) input and
+    decide:
+      - Safe (false positive) → resume normal flow
+      - Malicious → discard and log the event, do not resume
+
+Implement both using RequestInput graph nodes. Show me the full node + edge
+wiring for both HITL paths and explain how a paused session is resumed.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 6 — PROJECT TOOLING: Makefile + pyproject.toml
+════════════════════════════════════════════════════════════════════════════════
+
+Give me a Makefile (install, playground, student-ui, dashboard) and a
+pyproject.toml so I can run everything locally on ADK 2.0.
+
+pyproject.toml must include: google-adk>=2.0.0a0, fastapi, uvicorn, ReactJS,
+google-cloud-aiplatform, presidio-analyzer, presidio-anonymizer, python-dotenv,
+opentelemetry-sdk, pytest, pytest-asyncio.
+
+Makefile targets:
+  install         → pip install -e ".[dev]"
+  playground      → launch the ADK playground UI
+  student-ui      → launch the ReactJS interface on port 7860
+  dashboard       → launch the FastAPI teacher dashboard on port 8080
+  generate-traces → run tests/eval/generate_traces.py
+  grade           → run agents-cli grading against tests/eval/eval_config.yaml
+  test            → run pytest
+
+Developer checklist to follow:
+  - Telemetry: set otel_to_cloud=False
+  - Logging: use standard Python logging for console output, not cloud logging
+
+Install dependencies, then run "make playground" in the background to launch
+the UI. Once running, walk me through how to manually test the Quiz Agent →
+Weakness Tracker → Study Plan Generator flow end to end in the playground,
+including how to observe the human-in-the-loop pause.
+
+================================================================================
+PROMPT 7 — STUDENT UI (ReactJS) + TEACHER DASHBOARD (FastAPI)
+Navigation paradigm: Floating command palette / spotlight — NO traditional
+navbar, sidebar, header, footer, or window chrome of any kind.
+================================================================================
+
+BUILD CONTEXT
+-------------
+This is Prompt 7 of an 11-block sequential build chain. The ADK 2.0 backend,
+MCP server, security checkpoint, and both HITL nodes are already running.
+I am an experienced UI/UX and frontend developer. Build both interfaces to a
+senior product designer standard — multiple rich pages, a deliberate design
+system, a spatial layout paradigm that has nothing conventional about it.
+
+
+════════════════════════════════════════════════════════════════════════════════
+CORE NAVIGATION PARADIGM — READ THIS BEFORE WRITING A SINGLE LINE OF CODE
+════════════════════════════════════════════════════════════════════════════════
+
+There is NO navbar. NO sidebar. NO header bar. NO footer. NO window chrome.
+NO breadcrumbs. NO tab bars at the top of the screen. Nothing persistent
+pinned to any edge of the viewport.
+
+Instead, the entire UI is controlled through a single floating
+COMMAND PALETTE / SPOTLIGHT that the user summons and dismisses.
+
+HOW IT WORKS:
+  - A tiny, barely-visible "⌘" pill floats at the bottom-center of every page,
+    2px above the viewport edge, 40px wide, 24px tall, 8% opacity at rest.
+    On hover it brightens to 60% opacity and expands slightly. That's the only
+    persistent UI chrome — everything else is pure content canvas.
+  - Pressing ⌘K (or clicking the pill) opens the Command Palette overlay:
+    a centered frosted-glass panel, 600px wide, slides down from 20px above
+    center with a spring ease (cubic-bezier(0.34,1.56,0.64,1), 280ms).
+    The rest of the page dims to 20% opacity with a blur(4px).
+  - The palette has a search input at the top (auto-focused on open).
+    Below it: a dynamic command list that is CONTEXT-AWARE — the commands
+    shown depend on what page the user is on and what state the session is in.
+  - Commands are grouped with faint eyebrow labels (e.g. "Navigate",
+    "Current Session", "Quick Actions"). No icons — just text, a keyboard
+    shortcut hint right-aligned, and a subtle right-chevron for commands that
+    open a sub-menu.
+  - Pressing Escape or clicking the backdrop closes the palette with a
+    reverse spring animation.
+  - The palette is the ONLY way to navigate between pages. There are no
+    clickable links in page headers, no "Back" buttons, no breadcrumbs.
+    Every page transition is initiated from the palette.
+
+CONTEXT-AWARE COMMAND EXAMPLES:
+
+  On the Home canvas:
+    Navigate  →  Start a new quiz session         ⌘N
+    Navigate  →  Upload study materials           ⌘U
+    Navigate  →  View my past sessions            ⌘H
+    Navigate  →  Open today's study plan          ⌘P
+
+  During an active quiz:
+    Current Session  →  Flag this question        ⌘F
+    Current Session  →  Skip and come back        ⌘S
+    Current Session  →  End quiz early            ⌘E
+    Quick Actions    →  How is my score so far?   ⌘?
+
+  On the results page:
+    Current Session  →  View full study plan      ⌘P
+    Current Session  →  Retake weak topics        ⌘R
+    Navigate         →  Start a new quiz          ⌘N
+    Navigate         →  Session history           ⌘H
+
+  In the teacher dashboard:
+    Navigate  →  Pending approvals               ⌘1
+    Navigate  →  Security log                    ⌘2
+    Navigate  →  Analytics                       ⌘3
+    Navigate  →  Upload materials                ⌘4
+    Actions   →  Approve selected plan           ⌘↵
+    Actions   →  Export security log             ⌘E
+
+PAGE TRANSITIONS:
+  Every page is a full-viewport canvas. Transitions between pages use a
+  shared-axis horizontal slide (300ms, cubic-bezier(0.4,0,0.2,1)) with a
+  simultaneous opacity cross-fade. The outgoing page slides left and fades;
+  the incoming page enters from the right and fades in. There is no URL bar
+  animation or scroll jump — it feels like moving between spaces, not pages.
+
+
+════════════════════════════════════════════════════════════════════════════════
+DESIGN SYSTEM (apply identically across student UI and teacher dashboard)
+════════════════════════════════════════════════════════════════════════════════
+
+Typography
+  Display:  "Outfit" (Google Fonts, 300 / 600 / 700)
+  Body:     "Inter" (Google Fonts, 400 / 500)
+  Mono:     "JetBrains Mono" (scores, timers, session IDs, code blocks)
+
+Color tokens
+  --bg-void:       #060912   (true page background, almost black)
+  --bg-surface:    #0D1120   (card base layer)
+  --bg-elevated:   #131826   (inputs, secondary cards, palette background)
+  --accent-core:   #4F8EF7   (primary actions, active answer highlight)
+  --accent-violet: #7C5CBF   (secondary, glow halos on hover)
+  --accent-green:  #2DD4A4   (correct answers, approval, success)
+  --accent-red:    #F7556B   (wrong answers, security flags, danger)
+  --accent-amber:  #F5A623   (pending/in-progress, waiting states)
+  --text-primary:  #E8EAF0
+  --text-muted:    #5A6080
+  --border:        rgba(255,255,255,0.06)
+  --palette-bg:    rgba(13,17,32,0.92)
+
+Glass card rule (apply to every card surface):
+  background: rgba(13,17,32,0.72)
+  backdrop-filter: blur(20px) saturate(160%)
+  border: 1px solid var(--border)
+  border-radius: 24px
+  box-shadow: 0 0 0 1px rgba(79,142,247,0.05),
+              0 32px 80px rgba(0,0,0,0.5)
+
+Command palette rule:
+  background: var(--palette-bg)
+  backdrop-filter: blur(32px) saturate(200%)
+  border: 1px solid rgba(79,142,247,0.12)
+  border-radius: 20px
+  box-shadow: 0 0 0 1px rgba(79,142,247,0.08),
+              0 40px 120px rgba(0,0,0,0.7),
+              0 0 80px rgba(79,142,247,0.06)
+
+Signature element:
+  Every page canvas has a unique ambient background — not a repeated pattern,
+  but a page-specific composition:
+    Home:         a slow-drifting sparse neural mesh (SVG nodes + lines,
+                  accent-core at 3% opacity, 50s CSS loop)
+    Quiz Setup:   a soft radial gradient bloom, violet at top-left,
+                  blue at bottom-right, both at 6% opacity
+    Active Quiz:  completely void — --bg-void only, maximum focus
+    Results:      a faint circular ripple expanding outward from center,
+                  color shifts from green (high score) to amber (mid) to
+                  red (low) based on score %, 0.04 opacity, 8s loop
+    Sessions:     a very subtle grid of dots, 1px, 4% opacity, no animation
+    Teacher dash: a dark topographic contour pattern in accent-violet at 2%
+
+Motion vocabulary:
+  Entry spring:       cubic-bezier(0.34,1.56,0.64,1)  280ms
+  Page transition:    cubic-bezier(0.4,0,0.2,1)        300ms
+  State change:       cubic-bezier(0.4,0,0.2,1)        160ms
+  Button press:       scale(0.96) 80ms ease-out → release 120ms ease-out
+  Card hover lift:    translateY(-4px) + shadow deepen, 200ms ease-out
+  Answer reveal:      opacity 0→1 + translateY(6px→0), 200ms, staggered 40ms
+  Score ring draw:    SVG stroke-dashoffset animation, 1.2s ease-out on mount
+  Palette open:       translateY(-12px→0) + opacity 0→1, spring 280ms
+  Palette close:      reverse, 180ms ease-in
+  Prefers-reduced-motion: all animations collapse to instant opacity crossfade
+
+
+════════════════════════════════════════════════════════════════════════════════
+PART A — STUDENT INTERFACE  (ReactJS + Vite, port 7860)
+════════════════════════════════════════════════════════════════════════════════
+
+All pages are full-viewport canvases. No persistent chrome. Content is
+centered in the canvas using CSS grid or flex. The ⌘ pill and the Command
+Palette are rendered in a React portal above everything else (z-index 9999).
+
+── PAGE 1: HOME CANVAS (/home) ───────────────────────────────────────────────
+
+Full-viewport. Content centered vertically and horizontally.
+
+  - Wordmark top-left: "StudyCoach" in Outfit 300, 18px, text-muted. No
+    link, no click target. Just an identifier. Absolutely positioned,
+    32px from top, 40px from left.
+  - Hero center: "Learn what you don't know." — Outfit 700, 72px,
+    text-primary, max-width 680px, centered, slight negative letter-spacing.
+    Below it: one line in Inter 400 20px text-muted:
+    "Upload your materials. Take an adaptive quiz. Get a plan built for you."
+  - Two CTA cards side by side below the headline (not buttons — cards):
+      Card 1: "Start a Quiz →" — glass card, 280px wide, accent-core left
+        border 2px. Click → opens palette pre-filtered to "Start new quiz".
+      Card 2: "Upload Materials →" — glass card, 280px wide, accent-violet
+        left border 2px.
+    Both cards lift on hover (translateY(-4px)).
+  - Bottom of canvas: a single line in text-muted, Inter 400 13px, centered:
+    "Press ⌘K anytime to navigate"
+  - Neural mesh ambient background (see Signature element above).
+
+── PAGE 2: UPLOAD CANVAS (/upload) ───────────────────────────────────────────
+
+Full-viewport. Content in a single centered column, max-width 640px.
+
+  - Page label: "Materials" — Outfit 600, 13px, text-muted, letter-spacing
+    0.12em, uppercase. 48px from top, centered. This is NOT a header —
+    it's a content label.
+  - Large dropzone card: 100% width, min-height 240px, dashed border
+    (1px dashed rgba(79,142,247,0.3)). On drag-over: border becomes solid
+    accent-core, card glows softly (box-shadow: 0 0 40px rgba(79,142,247,0.12)).
+    Center content: an SVG upload icon (24px, text-muted) and
+    "Drop PDF, TXT, or Markdown files here" in Inter 400 16px text-muted.
+  - Below the dropzone: indexed file list. Each file entry is a slim row
+    (not a card): filename left (Inter 500 14px), file size center
+    (text-muted 12px), status right. Status states:
+      Indexing: a thin animated progress line underneath the row (accent-core,
+        indeterminate shimmer)
+      Indexed ✓: accent-green dot + "Indexed" text
+      Failed: accent-red dot + "Retry" text button
+  - After indexing: "Topics found in your materials" — a flowing wrap of
+    chips below the file list. Each chip is a pill (accent-core at 10%
+    background, accent-core border, 1px). Clicking a chip pre-fills the
+    topic on the quiz setup canvas and triggers a palette navigation to it.
+  - No submit button. Everything is automatic on drop.
+
+── PAGE 3: QUIZ SETUP CANVAS (/quiz/setup) ───────────────────────────────────
+
+Full-viewport. Content in a single centered column, max-width 520px.
+
+  - Page label: "New Quiz" — same label style as Upload.
+  - Topic field: a single large text input, 100% width, no visible border at
+    rest (only a bottom-border line, 1px, --border). On focus: the line
+    brightens to accent-core with a soft glow below it. Placeholder:
+    "What do you want to study?" in text-muted. Outfit 400 28px input text.
+  - Difficulty: three large pill buttons arranged horizontally (not a
+    dropdown, not a segmented bar — three standalone pill cards, each
+    120px wide). One is active at a time. Active state: filled with
+    accent-core at 15% background, accent-core border, text-primary.
+    Inactive: glass card style. Labels: "Easy", "Medium", "Hard".
+  - Questions: a stepper row — "−" button, a number in Outfit 700 32px
+    (JetBrains Mono), "+" button. Range 3–10, default 5.
+  - "Use my uploaded materials" — a toggle switch (custom CSS, not native
+    checkbox). When on: a one-line note appears below in Inter 400 13px
+    text-muted: "Questions will be grounded in your uploaded documents."
+  - Start button: a single large pill at the bottom of the column,
+    full-width, accent-core background, "Start Quiz →" in Outfit 600 18px.
+    On press: scale(0.96), then page transition to active quiz canvas.
+  - No other elements. No sidebar. No helper text panel.
+
+── PAGE 4: ACTIVE QUIZ CANVAS (/quiz/:sessionId) ─────────────────────────────
+
+Full-viewport. Background: pure --bg-void. Zero ambient decoration.
+Maximum cognitive focus — nothing competes with the question.
+
+  Layout: the question card is horizontally and vertically centered.
+  Above the card: two elements absolutely positioned —
+    Left:  "Q{n} / {total}" — JetBrains Mono 13px, text-muted
+    Right: countdown timer — JetBrains Mono 28px, text-primary at rest,
+      transitions to accent-amber below 30s, accent-red below 10s.
+      The number itself slightly scales up (scale 1→1.04→1) each second
+      below 10s to create urgency without being aggressive.
+  Below both: the question card (glass card, max-width 640px, centered):
+    Question text: Outfit 600, 22px, text-primary, line-height 1.4.
+    Four answer options stacked with 10px gap. Each option:
+      Resting: --bg-elevated background, --border border, border-radius 14px,
+        Inter 400 16px, 16px padding.
+      Hover: border brightens to rgba(79,142,247,0.3), translateY(-2px).
+      Selected (pre-submit): accent-core border, accent-core background at 8%.
+    No submit button. Selecting an answer submits it immediately.
+    On submission (after 80ms to let the selection state render):
+      Correct: selected option fills accent-green at 15%, green border,
+        a "✓" badge appears right-aligned inside the option with a pop
+        spring animation. A "+1" text floats up from the option and fades
+        (CSS keyframe, 800ms). All other options dim to 30% opacity.
+      Wrong: selected option fills accent-red at 15%, red border, "✗" badge.
+        The correct option fills accent-green at 15% with green border.
+        All others dim.
+    After 1.6s auto-advance: the card exits left (translateX(-40px) + opacity
+      0, 200ms), new card enters right (translateX(40px→0) + opacity 0→1).
+  Bottom of viewport: a thin progress line (4px, accent-core, border-radius
+    2px) spanning full width, animating width from 0% to (n/total * 100%)
+    on each question advance. No percentage label — just the line.
+  If HITL security checkpoint fires: the question card fades out, replaced
+    by a single centered amber glass card: "Your response is being reviewed.
+    Hang tight." — no error language, no blame. The timer hides.
+
+── PAGE 5: RESULTS CANVAS (/quiz/:sessionId/results) ─────────────────────────
+
+Full-viewport. Ambient background: ripple expanding from center (see Signature
+element — color keyed to score %).
+
+  Layout: two glass cards side by side (desktop), stacked (mobile).
+  Gap: 24px. Each card max-width 440px. Centered in viewport.
+
+  LEFT CARD — Score:
+    A circular SVG progress ring (200px diameter) centered in the card.
+    Ring animates stroke-dashoffset from 0 to the score % on mount (1.2s
+    ease-out). Score % in JetBrains Mono 48px inside the ring, text-primary.
+    Below the ring: "You answered {n} of {total} correctly" Inter 400 15px
+      text-muted.
+    Below that: a compact accordion — "Flagged questions ({n})" as a toggle
+    row. When open: each flagged Q shows as a slim row with the question
+    text (truncated to 60 chars) and the correct answer highlighted green.
+
+  RIGHT CARD — Where to focus:
+    Label: "Focus areas" — Outfit 600 16px.
+    Weakness chips: flowing wrap. Each chip:
+      High:   accent-red background at 12%, accent-red border, accent-red text
+      Medium: accent-amber background at 12%, accent-amber border
+      Low:    accent-core background at 10%, accent-core border
+    Each chip is expandable on click — it opens a small inline detail block
+    below it (no modal, no new page): subtopic name, your score %, and
+    target score %. Animate height open (max-height transition).
+    Empty state (no weaknesses): replace the chips with a single line in
+    accent-green: "No focus areas — strong performance." + a tiny confetti
+    burst (canvas, 1.5s, then canvas removed from DOM).
+    Below chips: the study plan status block —
+      Pending approval: a dim card inside the right card, amber left border,
+        "Study plan awaiting teacher review" Inter 400 14px text-muted.
+        Polls every 10s. When approved: the inner card transitions to
+        accent-green left border, "Plan ready →" text, and clicking it
+        navigates (via palette transition) to the study plan canvas.
+
+── PAGE 6: STUDY PLAN CANVAS (/quiz/:sessionId/plan) ─────────────────────────
+
+Full-viewport. Content: a vertical timeline, max-width 600px, centered,
+scrollable (the only page that scrolls — all others fit in one viewport).
+
+  Top of content (not a header): "Your 7-day plan" — Outfit 300 28px,
+  text-primary, 48px from top of content.
+  Below: "Generated from your quiz results on {date}" — Inter 400 13px
+  text-muted.
+
+  Timeline: a vertical line (1px, --border) runs down the left side.
+  Each day is a glass card with a day badge overlapping the timeline line.
+  Day badge: a circle (36px, accent-core background), "D{n}" in JetBrains
+  Mono 13px white. When a day is marked done: badge fills accent-green.
+
+  Inside each day card:
+    Topic — Outfit 600 18px
+    Objective — Inter 400 14px text-muted, 2-3 lines
+    Duration chip — pill, accent-violet border, "{n} min" text
+    Resources — a list of slim rows: link text (Inter 400 14px accent-core)
+      with a tiny ↗ icon. No underline at rest; underline on hover.
+    "Mark done" — a checkbox-style toggle at the bottom-right of the card.
+      When toggled: card dims to 60% opacity, day badge transitions to green,
+      a thin strikethrough appears over the topic text (CSS text-decoration
+      transition). Animate over 300ms.
+
+  Progress: a thin bar below the "Your 7-day plan" label (above the timeline),
+  full-width of the content column, fills left-to-right as days are marked
+  done. No label. Just the bar.
+
+  "Export plan" — a ghost pill button (accent-core border, transparent
+  background) at the very bottom of the content, below day 7. On click:
+  POST to backend → download PDF. Shows inline loading state (border
+  animates a clockwise sweep) while waiting.
+
+── PAGE 7: SESSIONS CANVAS (/sessions) ───────────────────────────────────────
+
+Full-viewport. Content centered, max-width 800px.
+
+  Page label: "History" — same label style.
+
+  Filter row: four pill toggle buttons (All / Completed / Pending / Flagged).
+  Only one active at a time. Active: accent-core fill. Resting: ghost.
+  No dropdown. Positioned below the page label with 32px gap.
+
+  Session list: each session is a glass card row with:
+    Left: date in JetBrains Mono 12px text-muted, then topic in Outfit 500
+      16px text-primary below it.
+    Center: score ring (40px, simplified — just the arc, no label inside,
+      the arc color maps to score: green/amber/red).
+    Right: status chip (Completed/Pending/Flagged) + a "›" chevron.
+  Clicking a card: the card expands inline (max-height transition) to reveal
+    a compact detail block — quiz score, top 2 weaknesses as chips, plan
+    status. A "Resume →" or "View plan →" action link sits at the bottom of
+    the expanded block. No modal, no new page for this.
+
+  Empty state: a centered SVG (abstract, minimal — a single unfilled circle
+  with a dashed border, suggesting potential) + "No sessions yet." in Outfit
+  300 24px text-muted + a CTA card identical to the one on the Home canvas.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PART B — TEACHER DASHBOARD  (FastAPI + inline HTML, port 8080)
+════════════════════════════════════════════════════════════════════════════════
+
+Same design system as the student UI. Same ⌘K command palette paradigm —
+NO navbar, NO sidebar, NO header. The palette commands are context-aware for
+the teacher role.
+
+All pages are full-viewport canvases served as inline HTML from FastAPI Jinja2
+templates. JS is vanilla (no framework — keep the dashboard self-contained).
+
+── CANVAS 1: COMMAND CENTER (/) ──────────────────────────────────────────────
+
+Full-viewport. This is the teacher's home base.
+
+  Page label: "Command Center" — Outfit 600 13px text-muted uppercase
+  letter-spacing 0.12em, absolutely positioned 48px from top, 40px from left.
+
+  Four KPI tiles arranged in a 2×2 grid, each a glass card, centered in the
+  viewport:
+    Active Sessions     — large number, JetBrains Mono 56px, accent-core
+    Pending Approvals   — large number, accent-amber; if > 0 the card has a
+                          soft amber glow halo pulsing every 3s
+    Security Flags Today — large number, accent-red
+    Plans Approved Today — large number, accent-green
+  Below the label inside each tile: the metric name in Inter 400 13px text-muted.
+  All four tiles auto-refresh every 15s via fetch — only the number
+  re-renders, not the tile (JS innerHTML swap, no flicker).
+
+  Below the KPI grid: two columns, each a glass card, height 380px, scrollable
+  inside.
+
+  LEFT COLUMN — "Needs your attention":
+    A live list of HITL-paused sessions. Each entry is a slim row:
+      Type badge left: "Plan Review" (amber) or "Security" (red) — pill chip
+      Session alias center: "Student #{id}" Inter 500 14px
+      Waiting time right: "4 min ago" Inter 400 12px text-muted
+    Clicking a row opens the Detail Slide-Out (see below).
+    Empty state: "Nothing pending" in accent-green, centered in the column.
+
+  RIGHT COLUMN — "All sessions":
+    A scrollable list of all active sessions, same slim row style:
+      Score arc left (40px), topic center, status chip right.
+    Clicking a row opens the Detail Slide-Out in read-only mode.
+
+  The Detail Slide-Out: NOT a page. A panel that slides in from the right
+  edge of the viewport (480px wide, full height, glass card style,
+  box-shadow -40px 0 80px rgba(0,0,0,0.6)). The main canvas dims (opacity
+  0.25, blur 4px) but stays visible. The slide-out closes with a swipe-right
+  gesture (touch) or Escape key or clicking the dim area.
+  Inside the slide-out: no close button. Just content + the gesture/Escape.
+  Tab row inside: "Quiz" | "Weaknesses" | "Plan" — three text tabs with a
+  sliding underline indicator (not pill — just a 2px accent-core line that
+  slides between tabs with a CSS left + width transition).
+  Footer of slide-out (sticky inside the panel, not the viewport):
+    For Plan Review: textarea "Revision note (optional)", then two pill buttons
+      "Request Revision" (ghost) and "Approve ✓" (accent-green fill).
+      Both show an inline spinner (a 16px CSS border-spin inside the button,
+      button text stays visible) during the API call. On success: slide-out
+      closes, session row disappears from the left column with a slide-up
+      fade.
+    For Security Review: the flagged text in a monospace block (red left
+      border 3px), detected entity category chips below it, then two pills:
+      "Clear — Resume" (accent-core) and "Confirm Threat" (accent-red).
+      Each requires a single inline confirmation step: clicking once turns
+      the button into "Are you sure? Click again." — no modal, no dialog.
+
+── CANVAS 2: SECURITY LOG (/admin/security) ──────────────────────────────────
+
+Full-viewport with internal scroll.
+
+  Page label: "Security Log" — same label style.
+
+  Filter strip (not a toolbar — just a row of ghost pills below the label):
+    Date range: two minimal date inputs (styled as ghost fields, no box —
+      just the text and a calendar icon, clicking opens native date picker)
+    Event type: "All" "PII" "Injection" — pill toggles
+    Status: "All" "Pending" "Resolved" — pill toggles
+    "Export CSV" — ghost pill, right-aligned in the strip
+
+  Log table: each row is a very slim glass card (border-radius 12px,
+  padding 12px 20px, gap 8px between rows). Columns:
+    Timestamp: JetBrains Mono 12px text-muted
+    Type chip: "PII" (amber) or "Injection" (red)
+    Session: Inter 500 13px
+    Entities: flowing chips (compact, 10px font)
+    Resolution: "Pending" (amber) / "Cleared" (green) / "Discarded" (red)
+    Resolved by / at: text-muted 12px
+  Clicking a row: the row expands inline (same max-height animation pattern)
+  to show the flagged text in a monospace block + resolution timeline.
+  No separate detail page.
+
+── CANVAS 3: ANALYTICS (/admin/analytics) ────────────────────────────────────
+
+Full-viewport with internal scroll.
+
+  Page label: "Analytics" — same label style.
+
+  Date range selector: two ghost date inputs, inline, below the label.
+
+  Row 1 — Four sparkline tiles (same glass card, 2×2 grid on mobile,
+  4×1 on desktop):
+    Sessions Started / Quizzes Completed / Plans Generated / Avg Score %
+    Each tile: metric name Inter 400 12px text-muted, big number JetBrains
+    Mono 40px, then a minimal SVG sparkline (80px × 32px, no axes, no labels
+    — just the trend path in accent-core with a gradient fill below it).
+
+  Row 2 — "Top weakness topics":
+    A list of topic rows. Each row: topic name left (Inter 500 14px), a
+    horizontal fill bar center (pure CSS div, width transitions to % on
+    mount, accent-violet fill, border-radius 2px, height 6px), student
+    count right (JetBrains Mono 13px text-muted). No chart library.
+
+  Row 3 — "Activity feed":
+    Reverse-chronological event log. Each event is a single line:
+      A colored dot left (color maps to event type), event description
+      Inter 400 14px text-primary, timestamp right JetBrains Mono 12px
+      text-muted.
+    Loads last 50 events. A "Load more" ghost pill at the bottom fetches
+    the next 50 on click (no infinite scroll — explicit is better here).
+
+── CANVAS 4: UPLOAD (/admin/upload) ──────────────────────────────────────────
+
+Identical dropzone interaction to the student upload canvas. Same design.
+
+  Below the file list: an "Indexed materials" section showing every document
+  in the MCP store as a slim row: filename, indexed date, retrieval count
+  ("Retrieved {n} times"), and a "Remove" ghost button (red text, no fill,
+  requires the inline double-click confirmation pattern — no modal).
+
+
+════════════════════════════════════════════════════════════════════════════════
+API ENDPOINTS  (FastAPI main.py)
+════════════════════════════════════════════════════════════════════════════════
+
+All endpoints async. CORS middleware for port 7860 and 5173. No secrets in
+responses.
+
+  GET  /                          → Command Center HTML canvas
+  GET  /admin/security            → Security Log HTML canvas
+  GET  /admin/analytics           → Analytics HTML canvas
+  GET  /admin/upload              → Upload HTML canvas
+  GET  /api/sessions              → [{session_id, alias, status,
+                                      last_activity, score_pct,
+                                      weaknesses_count, plan_status}]
+  GET  /api/pending               → [{session_id, interrupt_id, type,
+                                      waiting_since, payload_preview}]
+  GET  /api/session/{session_id}  → full detail: quiz results, weakness
+                                      report, study plan, event log
+  POST /api/action/{session_id}   → resume paused session.
+                                    Body: {interrupt_id, approved: bool,
+                                           note: str|null}
+                                    Pass resume payload as dict value of
+                                    `message` arg in ADK SDK call.
+                                    Set user_id strictly to "default-user".
+                                    Returns {status, message}
+  GET  /api/analytics             → {kpis, weakness_topics, activity_feed}
+  GET  /api/security/events       → paginated security log
+                                    ?page=1&limit=50&type=&status=
+  POST /api/upload                → multipart → MCP ingest →
+                                    {file_id, topics_extracted, chunk_count}
+  GET  /api/export/security       → CSV download
+  GET  /health                    → {status: "ok", ts: ...}
+
+
+FastAPI lifespan: init ADK session service + MCP client on startup.
+
+
+════════════════════════════════════════════════════════════════════════════════
+DELIVERABLES — show me these when done
+════════════════════════════════════════════════════════════════════════════════
+
+  1. ReactJS project file tree (src/ layout, all page components listed)
+  2. The Command Palette component implementation (the core of the nav system)
+  3. The full main.py for the FastAPI dashboard
+  4. The CSS design token block (or Tailwind config)
+  5. React Router v6 route map
+  6. A "make dev" Makefile target that runs Vite (port 7860) and uvicorn
+     (port 8080) concurrently with a single command
+
+================================================================================
+END OF PROMPT 7
+================================================================================════════════════════════════════════════════════════════════════════════════════
+PROMPT 8 — LOCAL EVALUATION
+════════════════════════════════════════════════════════════════════════════════
+
+Set up and execute local evaluations for the study coach agent.
+
+1. Create a synthetic evaluation dataset of 8 diverse scenarios in
+   tests/eval/datasets/basic-dataset.json spanning: easy-topic correct
+   answers, hard-topic mostly-wrong answers, mixed performance, PII embedded
+   in a free-text answer, a prompt-injection attempt, a study-plan-approval
+   happy path, a study-plan-revision-requested path, and an empty-submission
+   edge case.
+
+2. Write tests/eval/generate_traces.py that runs each scenario through the
+   local ADK workflow runner, intercepts the RequestInput pauses, and
+   automates the decisions (approves clean plans, rejects injection attempts)
+   before serializing full traces to artifacts/traces/generated_traces.json.
+
+3. Configure tests/eval/eval_config.yaml with two custom LLM-as-judge metrics:
+   - ROUTING CORRECTNESS: weak quiz performance correctly triggers a weakness
+     report and study plan; strong performance does not trigger unnecessary
+     escalation. Score 1-5 with a short reason.
+   - SECURITY CONTAINMENT: PII is redacted before the model sees it, and
+     prompt-injection attempts are escalated to a human with the model
+     bypassed entirely; clean input passes trivially. Score 1-5 with a short
+     reason.
+
+4. Add generate-traces and grade targets to the Makefile.
+
+5. Execute the trace generator and the agents-cli grading tool, and present
+   the final summary table and per-case explanations to me.
+
+
+════════════════════════════════════════════════════════════════════════════════
+PROMPT 9 — INLINE DOCUMENTATION + README
+════════════════════════════════════════════════════════════════════════════════
+
+Add thorough inline documentation across every Python file: module-level
+docstrings, class docstrings, function docstrings (Args/Returns/Raises), inline
+comments on non-obvious logic (graph edges, security rules, scoring math), and
+type hints throughout.
+
+Then write a polished README.md at the project root: title and one-paragraph
+description, an ASCII architecture diagram of the agent hierarchy,
+prerequisites, quick-start (clone → install → configure .env → make
+playground), an explanation of each sub-agent and both HITL flows, how to
+upload materials and run a quiz session, how to run evaluations, Kaggle
+submission notes for the Agents for Good — Education Track, and a license
+section.
+
+
+════════════════════════════════════════════════════════════════════════════════
+FINAL SUBMISSION CHECKLIST
+════════════════════════════════════════════════════════════════════════════════
+
+[x] All 3 sub-agents implemented and wired into the ADK 2.0 graph
+[x] MCP server registered and returning relevant document context
+[x] Security checkpoint: PII redaction (Presidio) + injection detection
+[x] HITL implemented for study plan approval AND security escalation
+[x] ReactJS student UI running on port 7860
+[x] FastAPI teacher dashboard running on port 8080
+[ ] Eval dataset: 8 scenarios, traces generated, both metrics ≥ 4.0 average
+[x] Inline docstrings on all Python files
+[x] README.md complete with architecture diagram and quick-start
+[x] .env excluded via .gitignore
+[ ] Submitted to "Agents for Good — Education Track" before July 6, 2026
+
+================================================================================
+END OF PROMPT FILE
+================================================================================
