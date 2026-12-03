@@ -16,7 +16,7 @@ import pytest
 from typing import Any
 from google.adk.events.request_input import RequestInput
 from google.adk.events.event import Event
-from trifecta_agent.agent import (
+from trifstudx_agent.agent import (
     security_checkpoint,
     security_moderation,
     StudyCoachInput,

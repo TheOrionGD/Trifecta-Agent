@@ -25,7 +25,7 @@ export default function QuizSetup({ topic, setTopic }) {
 
       // 2. Start the workflow run via POST /api/run_sse proxy
       const runPayload = {
-        app_name: 'trifecta_agent',
+        app_name: 'trifstudx_agent',
         user_id: 'default-user',
         session_id: sessionId,
         new_message: {

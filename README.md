@@ -1,10 +1,10 @@
-# 🎓 Trifecta Agent
+# 🎓 Trifstudx Agent
 
-The **Trifecta** is an advanced educational AI assistant built using the Google Agents SDK. It designs personalized, multi-turn study pathways tailored to individual student needs by dynamically diagnosing knowledge gaps, checking inputs for security violations, retrieving reference material via an MCP retrieval-augmented generation (RAG) vector store, and yielding structured 7-day study plans. Incorporating two distinct Human-in-the-Loop (HITL) checkpoints—one for security moderation and another for parent/teacher study plan approval—the system ensures that educational material is safe, relevant, and fully aligned with pedagogical requirements.
+The **Trifstudx** is an advanced educational AI assistant built using the Google Agents SDK. It designs personalized, multi-turn study pathways tailored to individual student needs by dynamically diagnosing knowledge gaps, checking inputs for security violations, retrieving reference material via an MCP retrieval-augmented generation (RAG) vector store, and yielding structured 7-day study plans. Incorporating two distinct Human-in-the-Loop (HITL) checkpoints—one for security moderation and another for parent/teacher study plan approval—the system ensures that educational material is safe, relevant, and fully aligned with pedagogical requirements.
 
 ## 🎥 Video Demonstration
 
-[![Trifecta Agent Demonstration](https://img.youtube.com/vi/YrWtIcUnS5M/0.jpg)](https://youtu.be/YrWtIcUnS5M)
+[![Trifstudx Agent Demonstration](https://img.youtube.com/vi/YrWtIcUnS5M/0.jpg)](https://youtu.be/YrWtIcUnS5M)
 
 ## 🏗️ Architecture and Agent Hierarchy
 
@@ -79,7 +79,7 @@ Follow these steps to clone, configure, and boot up the local playground and tea
 ### 1. Clone the Repository
 ```bash
 git clone <repository_url> capstone-study-coach
-cd capstone-study-coach/trifecta-agent
+cd capstone-study-coach/Trifstudx-agent
 ```
 
 ### 2. Install Dependencies
@@ -97,7 +97,7 @@ cd ..
 ```
 
 ### 3. Configure the Environment
-Create a `.env` file in the `trifecta-agent` root folder based on the example:
+Create a `.env` file in the `Trifstudx-agent` root folder based on the example:
 ```bash
 copy .env.example .env
 ```
@@ -114,7 +114,7 @@ Run the predefined commands in separate terminals (or use the provided `start.ps
 * **Backend Agent Server (ADK)**:
   ```bash
   # Launches the integrated ADK server & MCP endpoints at http://127.0.0.1:8001
-  uvicorn trifecta_agent.fast_api_app:app --port 8001
+  uvicorn trifstudx_agent.fast_api_app:app --port 8001
   ```
 * **Teacher/Moderator Dashboard (FastAPI)**:
   ```bash
@@ -131,7 +131,7 @@ Run the predefined commands in separate terminals (or use the provided `start.ps
 
 ## 🤖 Sub-Agents & HITL Flows
 
-The Personal Trifecta employs modular sub-agents to divide responsibilities, combined with interactive checkpoints for safety and quality control:
+The Personal Trifstudx employs modular sub-agents to divide responsibilities, combined with interactive checkpoints for safety and quality control:
 
 ### Sub-Agents
 1. **Security Checkpoint (PII Redaction & Injection Defense)**: Uses Microsoft Presidio Analyzer and Anonymizer engines to scrub names, phone numbers, SSNs, email addresses, and student IDs. It also inspects inputs for prompt injection attack patterns.

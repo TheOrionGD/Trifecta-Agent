@@ -14,7 +14,7 @@ import sys
 # Ensure project root is on the path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from trifecta_agent.pdf_export import generate_study_plan_pdf
+from trifstudx_agent.pdf_export import generate_study_plan_pdf
 
 MOCK_PLAN = {
     "student_name": "Arjun Sharma",

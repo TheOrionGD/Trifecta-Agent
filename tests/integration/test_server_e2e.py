@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""End-to-end integration tests for the Trifecta FastAPI web server.
+"""End-to-end integration tests for the Trifstudx FastAPI web server.
 
 Tests both the native ADK route (/run_sse) and the JSON-RPC A2A protocol routes.
 """
@@ -47,7 +47,7 @@ logger = logging.getLogger(__name__)
 
 BASE_URL = "http://127.0.0.1:8000"
 RUN_SSE_URL = BASE_URL + "/run_sse"
-A2A_RPC_URL = BASE_URL + "/a2a/trifecta_agent/"
+A2A_RPC_URL = BASE_URL + "/a2a/trifstudx_agent/"
 AGENT_CARD_URL = A2A_RPC_URL + ".well-known/agent-card.json"
 FEEDBACK_URL = BASE_URL + "/feedback"
 
@@ -75,7 +75,7 @@ def start_server() -> subprocess.Popen[str]:
         sys.executable,
         "-m",
         "uvicorn",
-        "trifecta_agent.fast_api_app:app",
+        "trifstudx_agent.fast_api_app:app",
         "--host",
         "0.0.0.0",
         "--port",
@@ -161,7 +161,7 @@ def test_adk_run_sse(server_fixture: subprocess.Popen[str]) -> None:
     session_data = {"state": {"preferred_language": "English", "visit_count": 1}}
 
     session_response = requests.post(
-        f"{BASE_URL}/apps/trifecta_agent/users/{user_id}/sessions",
+        f"{BASE_URL}/apps/trifstudx_agent/users/{user_id}/sessions",
         headers=HEADERS,
         json=session_data,
         timeout=60,
@@ -170,7 +170,7 @@ def test_adk_run_sse(server_fixture: subprocess.Popen[str]) -> None:
     session_id = session_response.json()["id"]
 
     data = {
-        "app_name": "trifecta_agent",
+        "app_name": "trifstudx_agent",
         "user_id": user_id,
         "session_id": session_id,
         "new_message": {"role": "user", "parts": [{"text": "Hi!"}]},

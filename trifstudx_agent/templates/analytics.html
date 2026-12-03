@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="canvas-viewport" style="display: flex; flex-direction: column; overflow: hidden; position: relative;">
+  <div class="teacher-contour-bg"></div>
+
+  <div class="page-label" style="position: absolute; top: 48px; left: 40px; z-index: 10;">
+    Analytics
+  </div>
+
+  <div class="scrollable-content" style="z-index: 1; max-width: 900px; margin: 0 auto; width: 100%;">
+    
+    <!-- Date picker -->
+    <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 32px;">
+      <input type="date" id="analytics-start" style="background: transparent; border: none; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-primary); outline: none; width: 110px;" />
+      <span style="font-size: 12px; color: var(--text-muted);">to</span>
+      <input type="date" id="analytics-end" style="background: transparent; border: none; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text-primary); outline: none; width: 110px;" />
+    </div>
+
+    <!-- Row 1: 4 Sparkline Cards -->
+    <div style="
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: clamp(10px, 2vw, 16px);
+      margin-bottom: clamp(16px, 3vw, 32px);
+    " id="sparkline-grid">
+      <!-- Sessions Started -->
+      <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+        <div style="font-size: 12px; color: var(--text-muted);">Sessions Started</div>
+        <div id="kpi-started" class="font-mono" style="font-size: 40px; font-weight: 700; color: var(--text-primary);">0</div>
+        <!-- Sparkline -->
+        <svg width="80" height="32" viewBox="0 0 80 32" style="align-self: flex-end; margin-top: -12px;">
+          <defs>
+            <linearGradient id="grad-started" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-core)" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="var(--accent-core)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 25 Q 20 15 40 28 T 80 10 L 80 32 L 0 32 Z" fill="url(#grad-started)"/>
+          <path d="M 0 25 Q 20 15 40 28 T 80 10" fill="none" stroke="var(--accent-core)" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Quizzes Completed -->
+      <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+        <div style="font-size: 12px; color: var(--text-muted);">Quizzes Completed</div>
+        <div id="kpi-completed" class="font-mono" style="font-size: 40px; font-weight: 700; color: var(--text-primary);">0</div>
+        <svg width="80" height="32" viewBox="0 0 80 32" style="align-self: flex-end; margin-top: -12px;">
+          <defs>
+            <linearGradient id="grad-completed" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-violet)" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="var(--accent-violet)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 28 Q 20 30 40 18 T 80 5 L 80 32 L 0 32 Z" fill="url(#grad-completed)"/>
+          <path d="M 0 28 Q 20 30 40 18 T 80 5" fill="none" stroke="var(--accent-violet)" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Plans Generated -->
+      <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+        <div style="font-size: 12px; color: var(--text-muted);">Plans Generated</div>
+        <div id="kpi-plans" class="font-mono" style="font-size: 40px; font-weight: 700; color: var(--text-primary);">0</div>
+        <svg width="80" height="32" viewBox="0 0 80 32" style="align-self: flex-end; margin-top: -12px;">
+          <defs>
+            <linearGradient id="grad-plans" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-green)" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="var(--accent-green)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 30 Q 20 20 40 25 T 80 8 L 80 32 L 0 32 Z" fill="url(#grad-plans)"/>
+          <path d="M 0 30 Q 20 20 40 25 T 80 8" fill="none" stroke="var(--accent-green)" stroke-width="2"/>
+        </svg>
+      </div>
+
+      <!-- Avg Score % -->
+      <div class="glass-card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between; height: 140px;">
+        <div style="font-size: 12px; color: var(--text-muted);">Avg Score %</div>
+        <div id="kpi-avg-score" class="font-mono" style="font-size: 40px; font-weight: 700; color: var(--text-primary);">0%</div>
+        <svg width="80" height="32" viewBox="0 0 80 32" style="align-self: flex-end; margin-top: -12px;">
+          <defs>
+            <linearGradient id="grad-avg-score" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="var(--accent-amber)" stop-opacity="0.2"/>
+              <stop offset="100%" stop-color="var(--accent-amber)" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M 0 20 Q 20 18 40 10 T 80 2 L 80 32 L 0 32 Z" fill="url(#grad-avg-score)"/>
+          <path d="M 0 20 Q 20 18 40 10 T 80 2" fill="none" stroke="var(--accent-amber)" stroke-width="2"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Row 2: Top Weakness Topics -->
+    <div class="glass-card" style="padding: 28px; margin-bottom: 32px;">
+      <h3 style="font-family: var(--font-display); font-size: 16px; margin-bottom: 24px; font-weight: 600;">Top weakness topics</h3>
+      <div id="weakness-list" style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- Filled bar template -->
+        <div style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">No weaknesses compiled.</div>
+      </div>
+    </div>
+
+    <!-- Row 3: Activity Feed -->
+    <div class="glass-card" style="padding: 28px;">
+      <h3 style="font-family: var(--font-display); font-size: 16px; margin-bottom: 24px; font-weight: 600;">Activity feed</h3>
+      <div id="activity-feed" style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Event rows -->
+        <div style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">No active events.</div>
+      </div>
+      
+      <!-- Load more button -->
+      <div style="display: flex; justify-content: center; margin-top: 24px;">
+        <button id="load-more-btn" onclick="loadMoreEvents()" class="btn-pill btn-pill-ghost">Load more</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  let limit = 50;
+
+  async function loadAnalytics() {
+    try {
+      const res = await fetch(`/api/analytics?limit=${limit}`);
+      if (res.ok) {
+        const data = await res.json();
+        
+        // Update KPIs
+        const kpis = data.kpis || {};
+        document.getElementById('kpi-started').innerText = kpis.active_sessions || 0;
+        document.getElementById('kpi-completed').innerText = kpis.quizzes_completed || 0;
+        document.getElementById('kpi-plans').innerText = kpis.plans_approved || 0;
+        document.getElementById('kpi-avg-score').innerText = (kpis.avg_score || 0).toFixed(0) + '%';
+
+        // Update weaknesses (bars)
+        const weaknesses = data.weakness_topics || [];
+        const wContainer = document.getElementById('weakness-list');
+        if (weaknesses.length === 0) {
+          wContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">No weaknesses compiled.</div>`;
+        } else {
+          // Find max student count for percentage normalization
+          const maxCount = Math.max(...weaknesses.map(w => w.count), 1);
+          wContainer.innerHTML = weaknesses.map(w => {
+            const pct = (w.count / maxCount) * 100;
+            return `
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0;">
+                <span style="font-size: 14px; font-weight: 500; color: var(--text-primary); min-width: 150px; flex: 1;">${w.topic}</span>
+                <div style="height: 6px; background: rgba(0,0,0,0.05); border-radius: 3px; position: relative; min-width: 150px; flex: 2; margin: 0 clamp(8px, 2vw, 16px);">
+                  <div style="position: absolute; left: 0; top: 0; height: 100%; width: 0%; background: var(--accent-violet); border-radius: 3px; transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);" class="fill-bar-progress" data-width="${pct}%"></div>
+                </div>
+                <span class="font-mono" style="font-size: 13px; color: var(--text-muted); text-align: right; min-width: 80px;">${w.count} students</span>
+              </div>
+            `;
+          }).join('');
+
+          // Trigger width transition on mount
+          setTimeout(() => {
+            document.querySelectorAll('.fill-bar-progress').forEach(el => {
+              el.style.width = el.getAttribute('data-width');
+            });
+          }, 100);
+        }
+
+        // Update activity feed
+        const feed = data.activity_feed || [];
+        const fContainer = document.getElementById('activity-feed');
+        if (feed.length === 0) {
+          fContainer.innerHTML = `<div style="text-align: center; color: var(--text-muted); font-size: 14px; padding: 20px;">No events.</div>`;
+        } else {
+          fContainer.innerHTML = feed.slice(0, limit).map(ev => {
+            // Determine dot color
+            let dotColor = 'var(--accent-core)';
+            if (ev.type === 'security') dotColor = 'var(--accent-red)';
+            else if (ev.type === 'plan') dotColor = 'var(--accent-green)';
+            else if (ev.type === 'quiz') dotColor = 'var(--accent-amber)';
+
+            return `
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                  <span style="width: 6px; height: 6px; border-radius: 50%; background: ${dotColor}; flex-shrink: 0;"></span>
+                  <span style="font-size: 14px; color: var(--text-primary);">${ev.description}</span>
+                </div>
+                <span class="font-mono" style="font-size: 12px; color: var(--text-muted); flex-shrink: 0;">${ev.timestamp || 'Recent'}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function loadMoreEvents() {
+    limit += 50;
+    loadAnalytics();
+  }
+
+  loadAnalytics();
+  document.getElementById('analytics-start').addEventListener('change', loadAnalytics);
+  document.getElementById('analytics-end').addEventListener('change', loadAnalytics);
+</script>
+{% endblock %}

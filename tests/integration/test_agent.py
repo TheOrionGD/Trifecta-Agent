@@ -11,14 +11,14 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Integration tests for the Trifecta agent streaming functionality."""
+"""Integration tests for the Trifstudx agent streaming functionality."""
 
 from google.adk.agents.run_config import RunConfig, StreamingMode
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
-from trifecta_agent.agent import root_agent
+from trifstudx_agent.agent import root_agent
 
 
 

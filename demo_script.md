@@ -1,12 +1,12 @@
-# Trifecta Agent - Demo Script
+# Trifstudx Agent - Demo Script
 
 [0:00–0:30] Hook
-[SCREEN: Title slide - "Trifecta Agent - Agents for Good"]
-Voiceover: "Students often study for hours, but they don't know what they actually don't know. They review what's familiar and miss their weak spots. Today, I'm presenting the Trifecta Agent—an AI system that quizzes you, tracks your weaknesses, and builds a custom study plan to fix them."
+[SCREEN: Title slide - "Trifstudx Agent - Agents for Good"]
+Voiceover: "Students often study for hours, but they don't know what they actually don't know. They review what's familiar and miss their weak spots. Today, I'm presenting the Trifstudx Agent—an AI system that quizzes you, tracks your weaknesses, and builds a custom study plan to fix them."
 
 [0:30–1:30] Architecture Overview
 [SCREEN: Show the ASCII architecture diagram from the README]
-Voiceover: "Our system uses Google's Agent Development Kit. At the center is the Trifecta orchestrator. It manages three specialist sub-agents. We have the Quiz Agent for adaptive testing, the Weakness Tracker Agent which logs results to our session context, and the Study Plan Agent to schedule your learning. We also use a FastMCP server for document ingestion, and everything runs through a strict 7-phase security pipeline."
+Voiceover: "Our system uses Google's Agent Development Kit. At the center is the Trifstudx orchestrator. It manages three specialist sub-agents. We have the Quiz Agent for adaptive testing, the Weakness Tracker Agent which logs results to our session context, and the Study Plan Agent to schedule your learning. We also use a FastMCP server for document ingestion, and everything runs through a strict 7-phase security pipeline."
 
 [1:30–3:30] Live Demo
 [SCREEN: Switch to the React SPA Student Portal - Home Screen]
@@ -43,7 +43,7 @@ Voiceover: "This project successfully demonstrates multi-agent orchestration, MC
 [SCREEN: Black screen fading into clean, centered text cards]
 [MUSIC: Uplifting, inspirational instrumental track fades in]
 
-**Project Title:** Trifecta Agent - Agents for Good
+**Project Title:** Trifstudx Agent - Agents for Good
 **Developed for:** Kaggle Capstone Project
 
 **The Development Team & Roles:**
@@ -52,12 +52,12 @@ Voiceover: "This project successfully demonstrates multi-agent orchestration, MC
 - **ABDUL RAZEEK A** – Security Pipeline, FastMCP Server Integration & HITL Workflows
 
 **Our Mission (Why We Built This):**
-"Education should be about studying smart, not just studying hard. We built the Trifecta Agent to democratize personalized tutoring. By helping students automatically identify and target their blind spots, we hope to make effective, adaptive learning accessible to everyone."
+"Education should be about studying smart, not just studying hard. We built the Trifstudx Agent to democratize personalized tutoring. By helping students automatically identify and target their blind spots, we hope to make effective, adaptive learning accessible to everyone."
 
 **Special Thanks To:**
 - The Kaggle Community & Course Instructors
 - The Developers of the Google Agent Development Kit
 - Open Source Contributors
 
-[SCREEN: Final Trifecta Agent Logo fading out with a GitHub Repository Link[https://github.com/TheOrionGD/Trifecta-Agent.git]
+[SCREEN: Final Trifstudx Agent Logo fading out with a GitHub Repository Link[https://github.com/TheOrionGD/Trifstudx-Agent.git]
 Voiceover (Optional, soft fade out): "Thank you to everyone who supported this capstone journey."

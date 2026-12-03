@@ -1,15 +1,15 @@
-# Trifecta Agent: A Production-Grade Multi-Agent System for Personalised Adaptive Learning
+# Trifstudx Agent: A Production-Grade Multi-Agent System for Personalised Adaptive Learning
 
 **Capstone Writeup — Kaggle's 5-Day AI Agents: Intensive Vibe Coding Course with Google**
 
 * **Track Selection**: Interactive Vibe Coding Track / Capstone Project Track
-* **Subtitle**: An adaptive multi-agent AI trifecta built with Google ADK 2.0 and Groq to diagnose weaknesses and design personalized study plans.
+* **Subtitle**: An adaptive multi-agent AI Trifstudx built with Google ADK 2.0 and Groq to diagnose weaknesses and design personalized study plans.
 
 ---
 
 ## 1. Executive Summary
 
-Trifecta Agent is a production-grade, multi-agent tutoring system designed to eliminate study inefficiencies by diagnosing knowledge gaps, adaptively quizzing students, tracking persistent learning weaknesses, and generating tailored study schedules. 
+Trifstudx Agent is a production-grade, multi-agent tutoring system designed to eliminate study inefficiencies by diagnosing knowledge gaps, adaptively quizzing students, tracking persistent learning weaknesses, and generating tailored study schedules. 
 
 Built using the **Google Agent Development Kit (ADK) 2.0**, **FastAPI**, and **HTML5/CSS3 SPA**, the system leverages **Groq (Llama 3)** to orchestrate specialist sub-agents. It demonstrates production-level reliability by enforcing a rigorous 7-phase architecture (Ingestion → Hygiene → Security → Routing → LLM Loop → Human-in-the-Loop [HITL] → Resolution). The system cleanses Personally Identifiable Information (PII) using Microsoft Presidio patterns, intercepts prompt injections, adapts quiz difficulty dynamically, and introduces critical HITL checkpoints for moderator security audit and parent/teacher study plan approval.
 
@@ -25,7 +25,7 @@ However, existing automated tutoring tools suffer from several severe limitation
 3. **No Safety Guardrails**: Free-form LLM tutors are vulnerable to prompt injections, allowing students to trick the AI into giving them answers or bypassing the curriculum.
 4. **Lack of Personalised Scheduling**: When gaps are identified, students are left to manually schedule reviews, leading to decision fatigue.
 
-Trifecta Agent solves these challenges by combining stateful memory, adaptive question generation, strict validation pipelines, and a structured study planner.
+Trifstudx Agent solves these challenges by combining stateful memory, adaptive question generation, strict validation pipelines, and a structured study planner.
 
 ---
 
@@ -33,7 +33,7 @@ Trifecta Agent solves these challenges by combining stateful memory, adaptive qu
 
 A standard chatbot is stateless and reactive; it cannot manage complex workflows that span multiple modalities (reading documents, testing, tracking, and scheduling). Building this as a monolithic system creates a bloated prompt that leads to context drift and execution errors. 
 
-To solve this, Trifecta Agent models the learning process as a collaborative network of **specialist agents** coordinated by a central orchestrator:
+To solve this, Trifstudx Agent models the learning process as a collaborative network of **specialist agents** coordinated by a central orchestrator:
 
 The user interacts with the system through the User Interface (either the HTML5 Single Page Application or the Gradio Developer UI). The student's input is received by the central orchestrator workflow (`root_agent`), which routes the request and delegates tasks to specialist sub-agent nodes: `quiz_agent` for adaptive testing, `weakness_tracker` for progress analytics, or `study_plan_generator` for study scheduling.
 
@@ -48,7 +48,7 @@ By isolating concerns, each agent remains focused, runs smaller prompts, and han
 
 ## 4. System Architecture: The 7-Phase Production Pipeline
 
-Trifecta Agent is structured around a strict 7-phase data pipeline, ensuring security and consistency on every request:
+Trifstudx Agent is structured around a strict 7-phase data pipeline, ensuring security and consistency on every request:
 
 Each user request is processed sequentially through seven execution phases:
 1. **Ingestion**: The raw text, local PDF, or web URL is parsed using the FastMCP server.
@@ -118,7 +118,7 @@ To support offline learning, the system includes a custom `ReportLab` PDF render
 
 ## 6. Frontend Interface: Immersive React SPA & FastAPI Teacher Dashboard
 
-To present a premium, cohesive user experience, Trifecta Agent provides two main interface surfaces:
+To present a premium, cohesive user experience, Trifstudx Agent provides two main interface surfaces:
 
 ### A. Immersive Student Portal (React SPA)
 The student interface is a React single-page application (`frontend/`) styled with a premium dark-mode aesthetic (translucent glassmorphic panels, glowing accents, and WebGL fluid mesh backgrounds).
@@ -131,7 +131,7 @@ Key interactive views include:
 5. **📅 Personalized Study Roadmap**: Displays the 7-day study plan once approved by a parent/teacher, complete with estimated durations and specific reference material links. Includes a **PDF Export engine** (powered by ReportLab) allowing students to download a beautifully branded, multi-page offline copy of their program.
 
 ### B. Glassmorphic Teacher/Parent Console (FastAPI)
-The teacher console (`trifecta_agent/dashboard.py`) is a standalone FastAPI web service running on port 8080. It provides a multi-tab panel that enables educators and parents to:
+The teacher console (`trifstudx_agent/dashboard.py`) is a standalone FastAPI web service running on port 8080. It provides a multi-tab panel that enables educators and parents to:
 1. **Monitor Analytics & KPIs**: Displays dynamic counters (Avg accuracy, Indexed chunks, Active sessions) and renders Chart.js charts mapping topic scores and student timeline engagements.
 2. **Review Student Session Profiles**: Deep-dive student registry where clicking a Session ID opens a detail tab modal displaying exact quiz logs, AI feedbacks, subtopic concept accuracies, and PII auditing.
 3. **Execute HITL Moderations**: Moderate prompt injections and review generated study plans in a visual day-by-day calendar timeline.
@@ -164,25 +164,25 @@ Running the test suite validates correctness:
 
 ## 8. Mapping to Kaggle Course Concepts
 
-Trifecta Agent directly implements the core principles covered in Kaggle's 5-Day AI Agents course through six key architectural areas:
+Trifstudx Agent directly implements the core principles covered in Kaggle's 5-Day AI Agents course through six key architectural areas:
 
-1. **Agent and Multi-Agent Systems (ADK)**: The framework backbone is the Google Agent Development Kit (ADK) 2.0, as defined in [agent.py](trifecta_agent/agent.py). The system coordinates interactions using a central orchestrator workflow (`root_agent`) that delegates tasks to specialized nodes. By separating concerns under the ADK App and Runner classes, the system models tutoring as a stateful, collaborative multi-agent group rather than a monolithic chatbot.
+1. **Agent and Multi-Agent Systems (ADK)**: The framework backbone is the Google Agent Development Kit (ADK) 2.0, as defined in [agent.py](trifstudx_agent/agent.py). The system coordinates interactions using a central orchestrator workflow (`root_agent`) that delegates tasks to specialized nodes. By separating concerns under the ADK App and Runner classes, the system models tutoring as a stateful, collaborative multi-agent group rather than a monolithic chatbot.
 
 2. **Model Context Protocol (MCP) Server**: To support document and web ingestion, a dedicated FastMCP server is implemented in [server.py](mcp_server/server.py). The server exposes standardized tools (`ingest_pdf` and `ingest_url`) that extract context from local files or scrape online articles, demonstrating compliant tool-use boundaries under the Model Context Protocol standard.
 
 3. **Antigravity Pair Programming**: The entire development lifecycle of the capstone was guided and verified using the Antigravity agentic pair programmer. Antigravity assisted in running background verification tasks, diagnosing class signature issues, executing test coverage checks, and planning code updates, showcasing an advanced spec-driven code orchestration loop.
 
-4. **Security and Hygiene Boundary**: Implemented directly in [agent.py](trifecta_agent/agent.py#L341-L418) under the `security_checkpoint` node, the security pipeline protects the LLM from raw payloads. It uses Microsoft Presidio engines to scrub sensitive Personally Identifiable Information (SSNs, phone numbers, emails, names, and student IDs) before they reach the model context. Additionally, keyword scanners detect and intercept prompt injection attempts at the boundaries.
+4. **Security and Hygiene Boundary**: Implemented directly in [agent.py](trifstudx_agent/agent.py#L341-L418) under the `security_checkpoint` node, the security pipeline protects the LLM from raw payloads. It uses Microsoft Presidio engines to scrub sensitive Personally Identifiable Information (SSNs, phone numbers, emails, names, and student IDs) before they reach the model context. Additionally, keyword scanners detect and intercept prompt injection attempts at the boundaries.
 
-5. **Deployability**: The project is structured for full production deployability via a FastAPI backend in [fast_api_app.py](trifecta_agent/fast_api_app.py). It serves Pydantic-validated REST API endpoints, coordinates session services, and delivers a premium frontend React Single Page Application (SPA), alongside a Teacher Dashboard in [dashboard.py](trifecta_agent/dashboard.py).
+5. **Deployability**: The project is structured for full production deployability via a FastAPI backend in [fast_api_app.py](trifstudx_agent/fast_api_app.py). It serves Pydantic-validated REST API endpoints, coordinates session services, and delivers a premium frontend React Single Page Application (SPA), alongside a Teacher Dashboard in [dashboard.py](trifstudx_agent/dashboard.py).
 
-6. **Agent Skills & Workflows**: Sub-agents are equipped with custom modular Python tools and nodes defined in [agent.py](trifecta_agent/agent.py). These compute rolling weakness statistics, generate dynamically adapted quizzes, and write structured, day-by-day study calendars based on session logs.
+6. **Agent Skills & Workflows**: Sub-agents are equipped with custom modular Python tools and nodes defined in [agent.py](trifstudx_agent/agent.py). These compute rolling weakness statistics, generate dynamically adapted quizzes, and write structured, day-by-day study calendars based on session logs.
 
 ---
 
 ## 9. Development Journey & Vibe Coding Reflection
 
-Vibe Coding emphasizes expressing intent clearly through design documents and specs, leaving the boilerplate implementation to agentic assistants. During the development of Trifecta Agent, this workflow was put to the test:
+Vibe Coding emphasizes expressing intent clearly through design documents and specs, leaving the boilerplate implementation to agentic assistants. During the development of Trifstudx Agent, this workflow was put to the test:
 
 1. **Spec-Driven Planning**: We started by laying out the 7-phase architecture. Designing the schema boundary first ensured the API inputs and responses matched.
 2. **Interactive Debugging**: When integrating ADK's `RequestInput` class, we faced a serialization warning because we registered a python generator function as a tool. Transitioning the logic into a workflow node with an interrupt flow resolved the problem cleanly.
@@ -192,7 +192,7 @@ Vibe Coding emphasizes expressing intent clearly through design documents and sp
 
 ## 10. Future Roadmap
 
-Future versions of Trifecta Agent will focus on:
+Future versions of Trifstudx Agent will focus on:
 1. **Spaced Repetition integration**: Connecting the weakness tracker to a SuperMemo-2 (SM2) scheduling algorithm to tell students exactly when to review flagged topics.
 2. **Vector Store Integration**: Swapping the raw document scanner for a Retrieval-Augmented Generation (RAG) system with ChromaDB, enabling the agent to search large textbooks instead of small PDFs.
 3. **Voice Interface**: Integrating Google Cloud TTS and STT to allow hands-free quizzing, creating an auditory study experience.
@@ -204,4 +204,4 @@ Future versions of Trifecta Agent will focus on:
 * **Public Code Repository**: [https://github.com/TheOrionGD/Mentrivibe](https://github.com/TheOrionGD/Mentrivibe)
 * **Interactive Staging Demo**: [Web Application Link]
 * **Video Demonstration**: [YouTube Link - 5-minute Walkthrough]
-* **System Cover Image**: [trifecta_cover.png](trifecta_cover.png)
+* **System Cover Image**: [trifstudx_cover.png](trifstudx_cover.png)

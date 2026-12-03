@@ -50,7 +50,7 @@ def start_adk_server() -> subprocess.Popen[str]:
         sys.executable,
         "-m",
         "uvicorn",
-        "trifecta_agent.fast_api_app:app",
+        "trifstudx_agent.fast_api_app:app",
         "--host",
         "127.0.0.1",
         "--port",
@@ -81,7 +81,7 @@ def start_dashboard_server() -> subprocess.Popen[str]:
         sys.executable,
         "-m",
         "uvicorn",
-        "trifecta_agent.dashboard:app",
+        "trifstudx_agent.dashboard:app",
         "--host",
         "127.0.0.1",
         "--port",
@@ -221,7 +221,7 @@ def test_dashboard_reconfigured_endpoints(servers_fixture: Any) -> None:
 
     # 4. Stream response via POST /api/run_sse proxy
     run_payload = {
-        "app_name": "trifecta_agent",
+        "app_name": "trifstudx_agent",
         "user_id": "default-user",
         "session_id": session_id,
         "new_message": {"role": "user", "parts": [{"text": "Hi!"}]},

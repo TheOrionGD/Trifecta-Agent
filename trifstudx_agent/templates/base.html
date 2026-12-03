@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Trifstudx Agent Admin Dashboard" />
+  <title>Trifstudx Agent — Teacher Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;600;700&display=swap" rel="stylesheet">
+  <style>
+    html {
+      font-size: clamp(12px, 0.8vw + 6px, 18px);
+    }
+
+    :root {
+      /* Premium Light Theme Colors */
+      --bg-void:       #F2F4F7; /* Soft light silver-gray background */
+      --bg-surface:    #FFFFFF; /* White for cards/containers */
+      --bg-elevated:   #F9FAFB; /* Very light gray/silver */
+      --accent-core:   #D97706; /* Core accent: Dark Yellow/Amber (contrast safe) */
+      --accent-yellow: #EAB308; /* Bright yellow accent */
+      --accent-silver: #94A3B8; /* Slate/silver */
+      --accent-violet: #7C3AED; /* Violet accent (contrast safe) */
+      --accent-green:  #10B981; /* Green accent (contrast safe) */
+      --accent-red:    #EF4444; /* Red accent (contrast safe) */
+      --accent-amber:  #F59E0B; /* Amber/Yellow accent */
+      --text-primary:  #1E293B; /* Dark gray for primary text */
+      --text-muted:    #64748B; /* Medium slate-gray for secondary text */
+      --border:        rgba(0, 0, 0, 0.08); /* Silver border */
+      --palette-bg:    rgba(255, 255, 255, 0.95); /* Light glass */
+
+      --font-display: "Outfit", sans-serif;
+      --font-body: "Inter", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+
+      /* Responsive font sizes */
+      --fs-hero: clamp(2.2rem, 5.5vw, 4.5rem);
+      --fs-title: clamp(1.3rem, 3.5vw, 2.2rem);
+      --fs-subtitle: clamp(1rem, 2.2vw, 1.4rem);
+      --fs-body: clamp(0.85rem, 1vw + 0.2rem, 1.05rem);
+      --fs-small: clamp(0.7rem, 0.8vw + 0.15rem, 0.85rem);
+      
+      --card-width: clamp(220px, 35vw, 300px);
+      --container-max-width: clamp(320px, 85vw, 750px);
+
+      --transition-spring: cubic-bezier(0.34, 1.56, 0.64, 1) 280ms;
+      --transition-page: cubic-bezier(0.4, 0, 0.2, 1) 300ms;
+      --transition-state: cubic-bezier(0.4, 0, 0.2, 1) 160ms;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* Glass Card Rule - Visually Way Lighter */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05),
+                  0 10px 15px -3px rgba(0, 0, 0, 0.05);
+      transition: transform var(--transition-state), box-shadow var(--transition-state);
+    }
+
+    .glass-card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08),
+                  0 4px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Command Palette Rule */
+    .command-palette {
+      background: var(--palette-bg);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid rgba(217, 119, 6, 0.12);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08),
+                  0 0 40px rgba(217, 119, 6, 0.04);
+    }
+
+    /* Viewports and Containers */
+    .canvas-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .scrollable-content {
+      width: 100%;
+      height: 100%;
+      overflow-y: auto;
+      padding: 80px 40px 120px 40px;
+    }
+
+    .page-label {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    /* Page-specific ambient background */
+    .teacher-contour-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 80% 20%, rgba(217, 119, 6, 0.05) 0%, transparent 60%),
+                  radial-gradient(circle at 20% 80%, rgba(148, 163, 184, 0.05) 0%, transparent 60%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    /* Motion Vocabulary */
+    .page-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .page-enter-right {
+      animation: slideInRight var(--transition-page) forwards;
+    }
+    .page-exit-left {
+      animation: slideOutLeft var(--transition-page) forwards;
+    }
+    .page-enter-left {
+      animation: slideInLeft var(--transition-page) forwards;
+    }
+    .page-exit-right {
+      animation: slideOutRight var(--transition-page) forwards;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutLeft {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(-100px); opacity: 0; }
+    }
+    @keyframes slideInLeft {
+      from { transform: translateX(-100px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutRight {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(100px); opacity: 0; }
+    }
+
+    @keyframes paletteOpen {
+      from { transform: translate(-50%, -50%) translateY(-20px) scale(0.97); opacity: 0; }
+      to { transform: translate(-50%, -50%) translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Font classes */
+    .font-mono { font-family: var(--font-mono); }
+    .font-display { font-family: var(--font-display); }
+
+    /* Button styles */
+    .btn-pill {
+      padding: 10px 20px;
+      border-radius: 9999px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 13px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 80ms ease-out, background var(--transition-state);
+    }
+    .btn-pill:active { transform: scale(0.96); }
+    .btn-pill-primary { background: var(--accent-core); color: #ffffff; }
+    .btn-pill-primary:hover { background: #B45309; }
+    .btn-pill-ghost { border: 1px solid var(--accent-core); background: transparent; color: var(--accent-core); }
+    .btn-pill-ghost:hover { background: rgba(217, 119, 6, 0.08); }
+    .btn-pill-danger { background: var(--accent-red); color: #ffffff; }
+    .btn-pill-danger:hover { background: #e0445a; }
+
+    /* Badge styles */
+    .badge {
+      padding: 4px 10px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 500;
+      display: inline-block;
+    }
+    .badge-core { background: rgba(217, 119, 6, 0.12); color: var(--accent-core); }
+    .badge-amber { background: rgba(245, 166, 35, 0.12); color: var(--accent-amber); }
+    .badge-red { background: rgba(247, 85, 107, 0.12); color: var(--accent-red); }
+    .badge-green { background: rgba(45, 212, 164, 0.12); color: var(--accent-green); }
+
+    .spinner-sweep {
+      animation: sweep 1s linear infinite;
+    }
+    @keyframes sweep {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page canvases holder -->
+  <div id="canvas-container">
+    <div class="page-container">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+
+  <!-- ⌘ Pill at the bottom center of the page -->
+  <div 
+    id="cmd-pill"
+    style="
+      position: fixed;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 24px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 9998;
+      opacity: 0.08;
+      transition: opacity var(--transition-state), transform var(--transition-state), width var(--transition-state);
+      user-select: none;
+    "
+  >
+    <span style="font-size: 11px; font-weight: bold; color: var(--text-primary); font-family: var(--font-display);">⌘</span>
+  </div>
+
+  <!-- Command Palette Modal overlay (Portal-like) -->
+  <div 
+    id="palette-overlay"
+    style="
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(240, 242, 245, 0.6);
+      backdrop-filter: blur(4px);
+      z-index: 9999;
+      display: none;
+    "
+  >
+    <div 
+      class="command-palette"
+      id="palette-panel"
+      style="
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 600px;
+        max-width: 90%;
+        max-height: 400px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      "
+    >
+      <!-- Search Input -->
+      <div style="padding: 16px; border-bottom: 1px solid var(--border);">
+        <input 
+          id="palette-search"
+          type="text"
+          placeholder="Type a command or search..."
+          style="
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-size: 18px;
+            font-family: var(--font-body);
+            color: var(--text-primary);
+          "
+        />
+      </div>
+
+      <!-- Command List -->
+      <div 
+        id="palette-list"
+        style="
+          flex: 1;
+          overflow-y: auto;
+          padding: 8px;
+        "
+      >
+        <!-- Dynamic Commands loaded here -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Setup the teacher commands
+    const dashboardCommands = [
+      { group: 'Navigate', label: 'Command Center', shortcut: '⌘1', keys: ['1'], action: () => loadPage('/') },
+      { group: 'Navigate', label: 'Security Log', shortcut: '⌘2', keys: ['2'], action: () => loadPage('/admin/security') },
+      { group: 'Navigate', label: 'Analytics', shortcut: '⌘3', keys: ['3'], action: () => loadPage('/admin/analytics') },
+      { group: 'Navigate', label: 'Upload Materials', shortcut: '⌘4', keys: ['4'], action: () => loadPage('/admin/upload') },
+      { group: 'Actions', label: 'Approve selected plan', shortcut: '⌘↵', keys: ['enter'], action: () => triggerApprove() },
+      { group: 'Actions', label: 'Export security log', shortcut: '⌘E', keys: ['e'], action: () => triggerExport() }
+    ];
+
+    let currentPath = window.location.pathname;
+    let selectedIdx = 0;
+    let filteredList = [];
+
+    const pill = document.getElementById('cmd-pill');
+    const overlay = document.getElementById('palette-overlay');
+    const panel = document.getElementById('palette-panel');
+    const searchInput = document.getElementById('palette-search');
+    const listContainer = document.getElementById('palette-list');
+
+    // 2. Interactive Pill effects
+    pill.addEventListener('mouseenter', () => {
+      pill.style.opacity = '0.6';
+      pill.style.width = '48px';
+      pill.style.transform = 'translateX(-50%) scale(1.05)';
+    });
+    pill.addEventListener('mouseleave', () => {
+      pill.style.opacity = '0.08';
+      pill.style.width = '40px';
+      pill.style.transform = 'translateX(-50%)';
+    });
+    pill.addEventListener('click', () => {
+      openPalette();
+    });
+
+    overlay.addEventListener('click', () => {
+      closePalette();
+    });
+    panel.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    function openPalette() {
+      overlay.style.display = 'block';
+      panel.style.animation = 'paletteOpen var(--transition-spring) forwards';
+      searchInput.value = '';
+      selectedIdx = 0;
+      renderCommands();
+      setTimeout(() => searchInput.focus(), 50);
+    }
+
+    function closePalette() {
+      panel.style.transform = 'translate(-50%, -50%) translateY(20px) scale(0.97)';
+      panel.style.opacity = '0';
+      panel.style.transition = 'transform 180ms ease-in, opacity 180ms ease-in';
+      setTimeout(() => {
+        overlay.style.display = 'none';
+        panel.style.transform = '';
+        panel.style.opacity = '';
+        panel.style.transition = '';
+      }, 180);
+    }
+
+    function renderCommands() {
+      const searchVal = searchInput.value.toLowerCase();
+      filteredList = dashboardCommands.filter(c => 
+        c.label.toLowerCase().includes(searchVal) || 
+        c.group.toLowerCase().includes(searchVal)
+      );
+
+      listContainer.innerHTML = '';
+      if (filteredList.length === 0) {
+        listContainer.innerHTML = `<div style="padding: 16px; color: var(--text-muted); text-align: center; font-size: 14px;">No commands found</div>`;
+        return;
+      }
+
+      // Group
+      const groups = {};
+      filteredList.forEach((c, idx) => {
+        if (!groups[c.group]) groups[c.group] = [];
+        groups[c.group].push({ ...c, originalIdx: idx });
+      });
+
+      Object.keys(groups).forEach(gName => {
+        const eyebrow = document.createElement('div');
+        eyebrow.style.cssText = 'padding: 8px 12px 4px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-family: var(--font-display); font-weight: 600;';
+        eyebrow.innerText = gName;
+        listContainer.appendChild(eyebrow);
+
+        groups[gName].forEach(cmd => {
+          const isSelected = selectedIdx === cmd.originalIdx;
+          const item = document.createElement('div');
+          item.style.cssText = `padding: 10px 16px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 14px; transition: all var(--transition-state);`;
+          item.style.background = isSelected ? 'var(--accent-core)' : 'transparent';
+          item.style.color = isSelected ? '#ffffff' : '#000000';
+          
+          item.innerHTML = `
+            <span style="font-weight: ${isSelected ? 500 : 400}; color: ${isSelected ? '#ffffff' : '#000000'}">${cmd.label}</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 11px; font-family: var(--font-mono); color: ${isSelected ? '#ffffff' : '#000000'}">${cmd.shortcut}</span>
+              <span style="color: ${isSelected ? '#ffffff' : '#000000'}; font-size: 12px;">›</span>
+            </div>
+          `;
+          
+          item.addEventListener('mouseenter', () => {
+            selectedIdx = cmd.originalIdx;
+            renderCommands();
+          });
+          item.addEventListener('click', () => {
+            cmd.action();
+            closePalette();
+          });
+          listContainer.appendChild(item);
+        });
+      });
+    }
+
+    searchInput.addEventListener('input', () => {
+      selectedIdx = 0;
+      renderCommands();
+    });
+
+    // 3. Page Transition & PushState Client-Side Router
+    function loadPage(url) {
+      if (url === window.location.pathname) return;
+
+      const outgoing = document.querySelector('#canvas-container > .page-container');
+      const container = document.getElementById('canvas-container');
+
+      const getIndex = (path) => {
+        if (path === '/admin/upload') return 3;
+        if (path === '/admin/analytics') return 2;
+        if (path === '/admin/security') return 1;
+        return 0;
+      };
+
+      const prevIdx = getIndex(window.location.pathname);
+      const currIdx = getIndex(url);
+
+      const exitClass = currIdx >= prevIdx ? 'page-exit-left' : 'page-exit-right';
+      const enterClass = currIdx >= prevIdx ? 'page-enter-right' : 'page-enter-left';
+
+      fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(html, 'text/html');
+          const incomingContent = doc.querySelector('#canvas-container > .page-container').innerHTML;
+
+          const incoming = document.createElement('div');
+          incoming.className = 'page-container ' + enterClass;
+          incoming.style.zIndex = '1';
+          incoming.innerHTML = incomingContent;
+
+          outgoing.className = 'page-container ' + exitClass;
+          outgoing.style.zIndex = '0';
+
+          container.appendChild(incoming);
+          
+          window.history.pushState(null, '', url);
+          currentPath = url;
+
+          setTimeout(() => {
+            outgoing.remove();
+            incoming.className = 'page-container';
+            const scripts = incoming.querySelectorAll('script');
+            scripts.forEach(s => {
+              const newScript = document.createElement('script');
+              newScript.text = s.text;
+              document.body.appendChild(newScript).remove();
+            });
+          }, 300);
+        })
+        .catch(err => {
+          console.error('Routing failed:', err);
+          window.location.href = url;
+        });
+    }
+
+    window.addEventListener('popstate', () => {
+      window.location.reload();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (overlay.style.display === 'block') {
+          closePalette();
+        } else {
+          openPalette();
+        }
+        return;
+      }
+
+      if (overlay.style.display !== 'block') {
+        if (e.metaKey || e.ctrlKey) {
+          const matching = dashboardCommands.find(c => c.keys.some(k => k === e.key.toLowerCase()));
+          if (matching) {
+            e.preventDefault();
+            matching.action();
+          }
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx + 1) % Math.max(1, filteredList.length);
+        renderCommands();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedIdx = (selectedIdx - 1 + filteredList.length) % Math.max(1, filteredList.length);
+        renderCommands();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (filteredList[selectedIdx]) {
+          filteredList[selectedIdx].action();
+          closePalette();
+        }
+      }
+    });
+
+    function triggerApprove() {
+      const btn = document.getElementById('slideout-approve-btn');
+      if (btn) btn.click();
+    }
+
+    function triggerExport() {
+      const btn = document.getElementById('export-security-btn');
+      if (btn) {
+        btn.click();
+      } else {
+        loadPage('/admin/security');
+      }
+    }
+  </script>
+</body>
+</html>

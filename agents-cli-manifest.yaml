@@ -1,6 +1,6 @@
-name: "trifecta-agent"
+name: "trifstudx-agent"
 acli_version: "0.6.1"
-agent_directory: "trifecta_agent"
+agent_directory: "trifstudx_agent"
 region: "us-east1"
 base_template: "adk"
 generated_at: "2026-06-30T05:49:46.135001+00:00"

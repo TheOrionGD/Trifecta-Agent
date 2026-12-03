@@ -106,7 +106,7 @@ export default function Home({ onStartQuizClick }) {
           alignItems: 'center',
           gap: '8px'
         }}>
-          <span>📐</span> Trifecta Agent
+          <span>📐</span> Trifstudx Agent
         </div>
 
         <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
@@ -158,7 +158,7 @@ export default function Home({ onStartQuizClick }) {
             fontFamily: 'var(--font-mono)'
           }}>
             <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--accent-core)', display: 'inline-block' }}></span>
-            Trifecta Agent v2.1.7 Live
+            Trifstudx Agent v2.1.7 Live
           </div>
 
           <h1 style={{
@@ -310,7 +310,7 @@ export default function Home({ onStartQuizClick }) {
             textAlign: 'center',
             marginBottom: '48px'
           }}>
-            The Trifecta Loop
+            The Trifstudx Loop
           </h2>
 
           <div style={{

@@ -1,5 +1,5 @@
 [project]
-name = "trifecta-agent"
+name = "trifstudx"
 version = "0.1.0"
 description = ""
 authors = [
@@ -66,7 +66,7 @@ select = [
 ignore = ["E501", "C901", "B006"] # ignore line too long, too complex
 
 [tool.ruff.lint.isort]
-known-first-party = ["trifecta_agent", "frontend"]
+known-first-party = ["trifstudx_agent", "frontend"]
 
 [tool.ty]
 # ty is Astral's Rust-based type checker (same team as ruff/uv)
@@ -104,6 +104,6 @@ pythonpath = "."
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.hatch.build.targets.wheel]
-packages = ["trifecta_agent","frontend"]
+packages = ["trifstudx_agent","frontend"]
 
 

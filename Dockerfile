@@ -20,7 +20,7 @@ WORKDIR /code
 
 COPY ./pyproject.toml ./README.md ./uv.lock* ./
 
-COPY ./trifecta_agent ./trifecta_agent
+COPY ./trifstudx_agent ./trifstudx_agent
 COPY ./mcp_server ./mcp_server
 COPY ./frontend ./frontend
 
@@ -34,4 +34,4 @@ ENV AGENT_VERSION=${AGENT_VERSION}
 
 EXPOSE 8080
 
-CMD ["uv", "run", "uvicorn", "trifecta_agent.fast_api_app:app", "--host", "0.0.0.0", "--port", "8080"]
+CMD ["uv", "run", "uvicorn", "trifstudx_agent.fast_api_app:app", "--host", "0.0.0.0", "--port", "8080"]

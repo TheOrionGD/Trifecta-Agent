@@ -11,16 +11,16 @@ install-frontend:
 	cd frontend && npm.cmd install
 
 playground:
-	.venv\Scripts\uvicorn.exe trifecta_agent.fast_api_app:app --port 8001
+	.venv\Scripts\uvicorn.exe trifstudx_agent.fast_api_app:app --port 8001
 
 student-ui:
 	cd frontend && npm.cmd run dev
 
 dashboard:
-	.venv\Scripts\uvicorn.exe trifecta_agent.dashboard:app --port 8080 --reload
+	.venv\Scripts\uvicorn.exe trifstudx_agent.dashboard:app --port 8080 --reload
 
 dev:
-	npx.cmd concurrently "npm.cmd run dev --prefix frontend" ".venv\Scripts\uvicorn.exe trifecta_agent.dashboard:app --port 8080 --reload"
+	npx.cmd concurrently "npm.cmd run dev --prefix frontend" ".venv\Scripts\uvicorn.exe trifstudx_agent.dashboard:app --port 8080 --reload"
 
 generate-traces:
 	.venv\Scripts\python.exe tests/eval/generate_traces.py
